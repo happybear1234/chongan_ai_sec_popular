@@ -4,7 +4,7 @@ from urllib.parse import urlparse
 
 from flask_wtf import FlaskForm
 from wtforms import BooleanField, DateField, IntegerField, PasswordField, StringField, TextAreaField
-from wtforms.validators import DataRequired, Optional, URL, ValidationError
+from wtforms.validators import DataRequired, Optional, URL, ValidationError, Length, EqualTo
 
 
 def validate_image_path(form, field):
@@ -157,3 +157,21 @@ class AboutContentForm(FlaskForm):
     title = StringField("标题", validators=[DataRequired()])
     content = TextAreaField("内容", validators=[DataRequired()])
     section = StringField("板块", validators=[DataRequired()])
+
+
+class AdminPasswordChangeForm(FlaskForm):
+    current_password = PasswordField("当前密码", validators=[DataRequired(message="请输入当前密码")])
+    new_password = PasswordField(
+        "新密码",
+        validators=[
+            DataRequired(message="请输入新密码"),
+            Length(min=6, message="新密码长度不能少于6位"),
+        ],
+    )
+    confirm_password = PasswordField(
+        "确认新密码",
+        validators=[
+            DataRequired(message="请再次输入新密码"),
+            EqualTo("new_password", message="两次输入的新密码不一致"),
+        ],
+    )
