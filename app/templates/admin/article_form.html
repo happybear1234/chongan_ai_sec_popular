@@ -23,6 +23,10 @@
       font-size: 16px;
       line-height: 1.6;
     }
+    .ck-content p {
+      text-indent: 2em;
+      margin-left: 0;
+    }
     .ck-content h1, .ck-content h2, .ck-content h3 {
       margin-top: 1.5em;
       margin-bottom: 0.8em;
@@ -64,18 +68,19 @@
       display: block;
       text-align: center;
       clear: both;
+      max-width: 100%;
     }
     .ck-content img {
-      max-width: 80%;
+      max-width: 100%;
       height: auto;
       border: 1px solid #dee2e6;
       border-radius: 4px;
       padding: 4px;
       background-color: #ffffff;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.08);
       /* 确保图片在编辑器中可见 */
-      min-width: 50px;
-      min-height: 50px;
+      min-width: 48px;
+      min-height: 48px;
       /* 响应式图片 */
       object-fit: contain;
     }
@@ -100,11 +105,13 @@
     /* 图片块样式 */
     .ck-content .image-inline {
       display: inline-block !important;
+      max-width: 100%;
     }
     .ck-content .image-block {
       display: block !important;
       text-align: center;
       margin: 1em 0;
+      max-width: 100%;
     }
     
     /* 编辑器工具栏增强 */
@@ -130,6 +137,19 @@
     }
     .editor-fallback {
       display: none;
+    }
+    .ck-content .indent-first {
+      text-indent: 2em;
+    }
+    .ck-content .indent-reset {
+      text-indent: 0 !important;
+    }
+    .ck-content li p {
+      text-indent: 0 !important;
+    }
+    .ck-content p.lead {
+      font-size: 1.05rem;
+      color: #1f2d3d;
     }
   </style>
 {% endblock %}
@@ -191,6 +211,7 @@
             <div class="col-md-12">
               <label class="form-label">正文内容</label>
               {{ form.body(class_='form-control js-rich-text', rows='10') }}
+              <input type="hidden" name="body_html" data-rich-text-store-for="{{ form.body.id }}">
               {% if form.body.errors %}
                 <div class="text-danger">
                   {% for error in form.body.errors %}
@@ -255,7 +276,7 @@
               <div class="form-check mt-4">
                 {{ form.is_hot(class_='form-check-input') }}
                 {{ form.is_hot.label(class_='form-check-label') }}
-                <div class="form-text small">勾选后文章将优先在"热门推荐"栏目显示</div>
+                <div class="form-text small">勾选后文章将标记为热门，在排序时优先显示</div>
               </div>
             </div>
           </div>

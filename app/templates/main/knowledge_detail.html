@@ -49,23 +49,6 @@
           </div>
         </section>
 
-        <section class="mt-5">
-          <h4 class="fw-bold mb-3">读者评论</h4>
-          <div class="list-group">
-            {% for comment in comments %}
-            <div class="list-group-item list-group-item-action">
-              <div class="d-flex justify-content-between">
-                <div>
-                  <strong>{{ comment.author }}</strong>
-                  <span class="text-secondary small">{{ comment.city or '重庆市' }} · {{ comment.occupation or '高校教师' }}</span>
-                </div>
-                <small class="text-secondary">{{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
-              </div>
-              <p class="mb-0 mt-2 text-secondary">{{ comment.body }}</p>
-            </div>
-            {% endfor %}
-          </div>
-        </section>
       </div>
       <div class="col-lg-4">
         <div class="card shadow-sm border-0 mb-4">

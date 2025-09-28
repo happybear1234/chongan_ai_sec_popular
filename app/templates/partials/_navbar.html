@@ -14,7 +14,9 @@
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
         <li class="nav-item"><a class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}" href="{{ url_for('main.index') }}">首页</a></li>
         <li class="nav-item"><a class="nav-link {% if 'knowledge' in (request.endpoint or '') %}active{% endif %}" href="{{ url_for('main.knowledge_list') }}">科普知识</a></li>
+        {% if toggles.get('show_frontiers', True) %}
         <li class="nav-item"><a class="nav-link {% if 'frontier' in (request.endpoint or '') %}active{% endif %}" href="{{ url_for('main.frontier_list') }}">科技前沿</a></li>
+        {% endif %}
         {% if toggles.get('show_practice', True) %}
         <li class="nav-item"><a class="nav-link {% if request.endpoint == 'main.practice' %}active{% endif %}" href="{{ url_for('main.practice') }}">安全实践</a></li>
         {% endif %}
@@ -24,9 +26,6 @@
         {% if toggles.get('show_videos', True) %}
         <li class="nav-item"><a class="nav-link {% if request.endpoint == 'main.videos' %}active{% endif %}" href="{{ url_for('main.videos') }}">视频中心</a></li>
         {% endif %}
-        {% if toggles.get('show_community', True) %}
-        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'main.community' %}active{% endif %}" href="{{ url_for('main.community') }}">互动交流</a></li>
-        {% endif %}
         {% if toggles.get('show_about', True) %}
         <li class="nav-item"><a class="nav-link {% if request.endpoint == 'main.about' %}active{% endif %}" href="{{ url_for('main.about') }}">关于中心</a></li>
         {% endif %}
@@ -35,26 +34,28 @@
         {% if portal_user %}
         <span class="text-secondary small d-none d-lg-inline">您好，{{ portal_user.name }}</span>
         <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('main.logout') }}">退出</a>
-        {% else %}
-        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('main.login') }}">登录</a>
-        <a class="btn btn-primary btn-sm" href="{{ url_for('main.register') }}">注册</a>
         {% endif %}
-        <!-- 调试信息: -->
-    <div style="background: yellow; padding: 5px; margin: 5px; font-size: 12px;">
-      is_admin_authenticated: {{ is_admin_authenticated }}<br>
-      session keys: {{ debug_session|list }}<br>
-      current_year: {{ current_year }}
-    </div>
-    
-      {% if is_admin_authenticated %}
-        <a class="btn btn-warning btn-sm" href="{{ url_for('admin.dashboard') }}">后台管理</a>
-        <a class="btn btn-outline-info btn-sm" href="{{ url_for('admin.change_password') }}">修改密码</a>
-        <a class="btn btn-outline-danger btn-sm" href="{{ url_for('admin.logout') }}">退出</a>
-        <span class="badge bg-success">已登录</span>
-      {% else %}
-        <a class="btn btn-warning btn-sm" href="{{ url_for('admin.login') }}">管理员登录</a>
-        <span class="badge bg-danger">未登录</span>
-      {% endif %}
+        {% if is_admin_authenticated %}
+        <div class="dropdown">
+          <a class="btn btn-warning btn-sm dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            后台管理
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+            <li><a class="dropdown-item" href="{{ url_for('admin.dashboard') }}">运营总览</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin.articles') }}">文章管理</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin.frontiers') }}">前沿资讯</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin.videos') }}">视频管理</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin.ai_apps') }}">AI 应用</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin.partners') }}">合作伙伴</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin.users') }}">用户列表</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin.stats') }}">统计面板</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin.site_settings') }}">站点设置</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin.change_password') }}">修改密码</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item text-danger" href="{{ url_for('admin.logout') }}">退出后台</a></li>
+          </ul>
+        </div>
+        {% endif %}
       </div>
     </div>
   </div>

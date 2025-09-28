@@ -3,19 +3,26 @@
 {% block content %}
 <section class="py-4 bg-light border-bottom">
   <div class="container">
-    <h1 class="fw-bold mb-2">后台运营总览</h1>
-    <p class="text-secondary">方便检查时展示中心的内容建设、数据运营情况，全部为示例数据。</p>
+    <h1 class="fw-bold mb-2">运营总览看板</h1>
+    <p class="text-secondary">系统实时汇总平台文章、视频、评论等核心数据，便于掌控整体运营情况。</p>
   </div>
 </section>
 <section class="py-5">
   <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <h2 class="h6 text-secondary mb-1">账号安全提醒</h2>
+        <p class="mb-0 small text-secondary">为保障后台安全，建议定期更新管理员密码并关闭未使用的账户。</p>
+      </div>
+      <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin.change_password') }}">修改管理员密码</a>
+    </div>
     <div class="row g-4 mb-4">
-      {% for key, value in metrics.items() %}
+      {% for metric in metrics %}
       <div class="col-sm-6 col-xl-3">
         <div class="card shadow-sm border-0 h-100">
           <div class="card-body">
-            <div class="small text-secondary text-uppercase">{{ key }}</div>
-            <div class="display-6 fw-bold text-primary">{{ value }}</div>
+            <div class="small text-secondary">{{ metric.label }}</div>
+            <div class="display-6 fw-bold text-primary">{{ metric.value }}</div>
           </div>
         </div>
       </div>
@@ -72,7 +79,7 @@
               {% for item in stats %}
               <li class="d-flex justify-content-between border-bottom py-2">
                 <span>{{ item.metric }}</span>
-                <span class="fw-bold text-primary">{{ item.value }}{% if '访问人次' in item.metric %}+{% endif %}</span>
+                <span class="fw-bold text-primary">{{ item.value }}{% if '访问人次' in item.metric or '总浏览次数' in item.metric %}+{% endif %}</span>
               </li>
               {% endfor %}
             </ul>

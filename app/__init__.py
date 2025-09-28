@@ -1,7 +1,7 @@
 import os
 from datetime import datetime
 
-from flask import Flask, render_template, session, url_for
+from flask import Flask, current_app, render_template, request, session, url_for
 from flask_wtf.csrf import generate_csrf
 
 from .config import DevConfig, ProdConfig
@@ -16,6 +16,17 @@ def create_app(config_class=None):
         config_class = DevConfig if env == "development" else ProdConfig
 
     app.config.from_object(config_class)
+    max_size = os.getenv("MAX_CONTENT_LENGTH")
+    if max_size is not None:
+        try:
+            app.config["MAX_CONTENT_LENGTH"] = int(max_size)
+        except ValueError:
+            app.config["MAX_CONTENT_LENGTH"] = 100 * 1024 * 1024
+
+    if app.config.get("MAX_CONTENT_LENGTH") is None:
+        app.config["MAX_CONTENT_LENGTH"] = 100 * 1024 * 1024
+
+    app.logger.info("MAX_CONTENT_LENGTH set to %s bytes", app.config.get("MAX_CONTENT_LENGTH"))
 
     _ensure_instance_folder(app)
     _ensure_upload_folder(app)
@@ -24,6 +35,11 @@ def create_app(config_class=None):
     _register_error_handlers(app)
     _register_context_processors(app)
     _register_cli(app)
+
+    @app.before_request
+    def log_payload_size():
+        length = request.content_length or 0
+        current_app.logger.info("Incoming request size: %s bytes", length)
 
     return app
 
@@ -86,7 +102,8 @@ def _register_context_processors(app: Flask) -> None:
             "show_practice": get_setting("show_practice", "1") == "1",
             "show_ai_apps": get_setting("show_ai_apps", "1") == "1",
             "show_videos": get_setting("show_videos", "1") == "1",
-            "show_community": get_setting("show_community", "1") == "1",
+            "show_frontiers": get_setting("show_frontiers", "1") == "1",
+            "show_community": False,
             "show_about": get_setting("show_about", "1") == "1",
         }
 

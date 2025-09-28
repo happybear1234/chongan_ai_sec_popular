@@ -3,7 +3,7 @@
 {% block content %}
 <section class="py-4 bg-light border-bottom">
   <div class="container">
-    <div class="row align-items-center g-4">
+    <div class="row align-items-stretch g-4">
       <div class="col-lg-8">
         {% if featured %}
           {% set items = featured %}
@@ -17,18 +17,51 @@
         {% endif %}
       </div>
       <div class="col-lg-4">
-        <div class="card shadow-sm border-0 h-100">
-          <div class="card-body">
-            <h5 class="card-title">实时运营看板</h5>
-            <div class="row g-3">
-              {% for item in stats %}
-              <div class="col-6">
-                <div class="stat-card rounded-3 p-3 border bg-light-subtle">
-                  <div class="fw-bold fs-5 text-primary">{{ item.value }}{% if '访问人次' in item.metric %}+{% endif %}</div>
-                  <div class="small text-secondary">{{ item.metric }}</div>
+        <div class="d-flex flex-column gap-3 h-100">
+          <div class="card shadow-sm border-0">
+            <div class="card-body">
+              <h5 class="card-title">每日一知</h5>
+              <div class="daily-knowledge">
+                <div class="card bg-info bg-opacity-10 border-0">
+                  <div class="card-body text-center p-2">
+                    <div class="fs-2 mb-1">🔐</div>
+                    <h6 class="fw-bold text-info mb-1">密码安全小贴士</h6>
+                    <p class="small text-secondary mb-0">您的生日、手机号、姓名拼音都不适合做密码。好的密码应该像"一本书的名字+特殊符号+数字"这样组合！</p>
+                  </div>
                 </div>
               </div>
-              {% endfor %}
+            </div>
+          </div>
+          <div class="card shadow-sm border-0">
+            <div class="card-body">
+              <h5 class="fw-bold">常用入口</h5>
+              <div class="list-group list-group-flush">
+                {% if nav_toggles.show_practice %}
+                <a class="list-group-item list-group-item-action" href="{{ url_for('main.practice') }}">
+                  <i class="bi bi-shield-lock"></i> 网络安全实训场景
+                </a>
+                {% endif %}
+                {% if nav_toggles.show_ai_apps %}
+                <a class="list-group-item list-group-item-action" href="{{ url_for('main.ai_apps') }}">
+                  <i class="bi bi-robot"></i> 国内 AI 应用一览
+                </a>
+                {% endif %}
+                {% if nav_toggles.show_videos %}
+                <a class="list-group-item list-group-item-action" href="{{ url_for('main.videos') }}">
+                  <i class="bi bi-youtube"></i> 视频研讨课堂
+                </a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          <div class="card shadow-sm border-0">
+            <div class="card-body">
+              <h5 class="fw-bold">分类快速查阅</h5>
+              <div class="d-flex flex-wrap gap-2 mt-2">
+                {% for cat in categories %}
+                <a class="badge bg-primary-subtle text-primary" href="{{ url_for('main.knowledge_list', cat=cat) }}">{{ cat }}</a>
+                {% endfor %}
+              </div>
             </div>
           </div>
         </div>
@@ -40,13 +73,23 @@
 <section class="py-5">
   <div class="container">
     <div class="d-flex justify-content-between align-items-center mb-3">
-      <h3 class="fw-bold">最新文章</h3>
-      <a class="btn btn-outline-primary btn-sm" href="{{ url_for('main.knowledge_list') }}">浏览全部</a>
+      <h3 class="fw-bold">热门推荐</h3>
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('main.knowledge_list') }}">更多热点</a>
     </div>
-    <div class="row g-4">
-      {% for article in latest_articles %}
-      <div class="col-md-6 col-xl-4">
-        {% include 'partials/_article_card.html' %}
+    <div class="row g-3">
+      {% for article in hot_articles %}
+      <div class="col-md-6 col-lg-3">
+        <div class="card border-0 shadow-sm hot-article h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center small text-secondary mb-2">
+              <span><i class="bi bi-bookmark"></i> {{ article.category }}</span>
+              <span><i class="bi bi-eye"></i> {{ article.views }} 次</span>
+            </div>
+            <h5 class="card-title">{{ article.title }}</h5>
+            <p class="card-text text-secondary">{{ article.summary }}</p>
+            <a class="fw-semibold" href="{{ url_for('main.knowledge_detail', article_id=article.id) }}">阅读更多</a>
+          </div>
+        </div>
       </div>
       {% endfor %}
     </div>
@@ -55,69 +98,25 @@
 
 <section class="py-5 bg-light">
   <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="fw-bold">最新文章</h3>
+      <a class="btn btn-outline-primary btn-sm" href="{{ url_for('main.knowledge_list') }}">浏览全部</a>
+    </div>
     <div class="row g-4">
-      <div class="col-lg-8">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h3 class="fw-bold">热门推荐</h3>
-          <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('main.knowledge_list') }}">更多热点</a>
-        </div>
-        <div class="row g-3">
-          {% for article in hot_articles %}
-          <div class="col-md-6">
-            <div class="card border-0 shadow-sm hot-article">
-              <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center small text-secondary mb-2">
-                  <span><i class="bi bi-bookmark"></i> {{ article.category }}</span>
-                  <span><i class="bi bi-eye"></i> {{ article.views }} 次</span>
-                </div>
-                <h5 class="card-title">{{ article.title }}</h5>
-                <p class="card-text text-secondary">{{ article.summary }}</p>
-                <a class="fw-semibold" href="{{ url_for('main.knowledge_detail', article_id=article.id) }}">阅读更多</a>
-              </div>
-            </div>
-          </div>
-          {% endfor %}
-        </div>
+      {% for article in latest_articles %}
+      <div class="col-md-4">
+        {% include 'partials/_article_card.html' %}
       </div>
-      <div class="col-lg-4">
-        <div class="card shadow-sm border-0 mb-4">
-          <div class="card-body">
-            <h5 class="fw-bold">常用入口</h5>
-            <p class="text-secondary small">精选专题、公开课和活动报名链接，方便师生快速查找。</p>
-            <div class="list-group list-group-flush">
-              <a class="list-group-item list-group-item-action" href="{{ url_for('main.practice') }}">
-                <i class="bi bi-shield-lock"></i> 网络安全实训场景
-              </a>
-              <a class="list-group-item list-group-item-action" href="{{ url_for('main.ai_apps') }}">
-                <i class="bi bi-robot"></i> 国内 AI 应用一览
-              </a>
-              <a class="list-group-item list-group-item-action" href="{{ url_for('main.videos') }}">
-                <i class="bi bi-youtube"></i> 视频研讨课堂
-              </a>
-              <a class="list-group-item list-group-item-action" href="{{ url_for('main.community') }}">
-                <i class="bi bi-people"></i> 互动交流社群
-              </a>
-            </div>
-          </div>
-        </div>
-        <div class="card shadow-sm border-0">
-          <div class="card-body">
-            <h5 class="fw-bold">分类快速查阅</h5>
-            <div class="d-flex flex-wrap gap-2 mt-2">
-              {% for cat in categories %}
-              <a class="badge bg-primary-subtle text-primary" href="{{ url_for('main.knowledge_list', cat=cat) }}">{{ cat }}</a>
-              {% endfor %}
-            </div>
-          </div>
-        </div>
-      </div>
+      {% endfor %}
     </div>
   </div>
 </section>
 
+{% if frontiers or videos %}
 <section class="py-5">
   <div class="container">
     <div class="row g-4">
+      {% if frontiers %}
       <div class="col-lg-6">
         <div class="d-flex justify-content-between align-items-center mb-3">
           <h3 class="fw-bold">科技前沿</h3>
@@ -136,7 +135,13 @@
           {% endfor %}
         </div>
       </div>
+      {% endif %}
+      {% if videos %}
+      {% if frontiers %}
       <div class="col-lg-6">
+      {% else %}
+      <div class="col-lg-12">
+      {% endif %}
         <div class="d-flex justify-content-between align-items-center mb-3">
           <h3 class="fw-bold">精选视频</h3>
           <a class="btn btn-outline-primary btn-sm" href="{{ url_for('main.videos') }}">全部视频</a>
@@ -149,9 +154,11 @@
           {% endfor %}
         </div>
       </div>
+      {% endif %}
     </div>
   </div>
 </section>
+{% endif %}
 
 <section class="py-5 bg-light">
   <div class="container">
@@ -169,8 +176,8 @@
         <div class="card shadow-sm border-0">
           <div class="card-body text-center">
             <h5>快速联系</h5>
-            <p class="text-secondary small">发送合作需求至 <strong>cooperate@cq-sec-ai.cn</strong>，我们将在三个工作日内回复。</p>
-            <a class="btn btn-primary" href="mailto:cooperate@cq-sec-ai.cn">邮件咨询</a>
+            <p class="text-secondary small">发送合作需求至 <strong>305012398@qq.com</strong></p>
+            <a class="btn btn-primary" href="mailto:305012398@qq.com">邮件咨询</a>
           </div>
         </div>
       </div>

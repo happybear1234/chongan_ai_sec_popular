@@ -144,13 +144,16 @@ def logout():
 @bp.route("/")
 @bp.route("/dashboard")
 def dashboard():
-    metrics = {
-        "articles": Article.query.count(),
-        "frontiers": Frontier.query.count(),
-        "videos": Video.query.count(),
-        "comments": Comment.query.count(),
-        "users": User.query.count(),
-    }
+    from sqlalchemy import func
+    
+    # Calculate total view counts
+    total_views = db.session.query(func.sum(Article.views)).scalar() or 0
+    metrics = [
+        {"label": "文章总数", "value": Article.query.count()},
+        {"label": "前沿动态", "value": Frontier.query.count()},
+        {"label": "视频资源", "value": Video.query.count()},
+        {"label": "总浏览次数", "value": total_views},
+    ]
 
     top_articles = (
         Article.query.order_by(Article.views.desc(), Article.published_on.desc()).limit(5).all()
@@ -177,7 +180,16 @@ def articles():
 @bp.route("/articles/<int:article_id>/edit", methods=["GET", "POST"])
 def article_form(article_id=None):
     article = Article.query.get_or_404(article_id) if article_id else None
-    form = ArticleForm(obj=article)
+    if request.method == "POST":
+        form = ArticleForm(formdata=request.form, obj=article)
+        raw_body = request.form.get("body_html") or request.form.get("body", "")
+        form.body.raw_data = [raw_body]
+        form.body.data = raw_body
+        print("[ArticleForm] formdata keys:", list(request.form.keys()))
+        print("[ArticleForm] body_html length:", len((request.form.get("body_html") or "").strip()))
+        print("[ArticleForm] body length:", len(raw_body.strip()))
+    else:
+        form = ArticleForm(obj=article)
     if article and request.method == "GET":
         form.tags.data = article.tags
     if form.validate_on_submit():
@@ -362,12 +374,14 @@ def site_settings():
         toggle_form.show_practice.data = _get_setting_bool("show_practice", True)
         toggle_form.show_ai_apps.data = _get_setting_bool("show_ai_apps", True)
         toggle_form.show_videos.data = _get_setting_bool("show_videos", True)
+        toggle_form.show_frontiers.data = _get_setting_bool("show_frontiers", True)
         toggle_form.show_community.data = _get_setting_bool("show_community", True)
         toggle_form.show_about.data = _get_setting_bool("show_about", True)
     elif request.form.get("form-name") == "toggle" and toggle_form.validate_on_submit():
         _set_setting("show_practice", "1" if toggle_form.show_practice.data else "0")
         _set_setting("show_ai_apps", "1" if toggle_form.show_ai_apps.data else "0")
         _set_setting("show_videos", "1" if toggle_form.show_videos.data else "0")
+        _set_setting("show_frontiers", "1" if toggle_form.show_frontiers.data else "0")
         _set_setting("show_community", "1" if toggle_form.show_community.data else "0")
         _set_setting("show_about", "1" if toggle_form.show_about.data else "0")
         db.session.commit()
@@ -578,5 +592,7 @@ def change_password():
         flash("表单验证失败，请检查输入内容。", "danger")
 
     return render_template("admin/change_password.html", form=form)
+
+
 
 

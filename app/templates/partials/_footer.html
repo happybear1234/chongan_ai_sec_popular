@@ -3,25 +3,31 @@
     <div class="row g-4">
       <div class="col-md-4">
         <h5 class="fw-bold">重安网络安全与人工智能科普平台</h5>
-        <p class="text-white-50 small">面向成渝地区构建网络安全与人工智能融合协同的科普与实训平台，提供前沿趋势、实践案例、线上课程与企业服务。</p>
+        <p class="text-white-50 small">面向渝东北地区构建网络安全与人工智能融合协同的科普与实训平台，提供前沿趋势、实践案例、线上课程与企业服务。</p>
       </div>
       <div class="col-md-4">
-        <h6>联络方式</h6>
+        <h6>联系方式</h6>
         <ul class="list-unstyled small">
-          <li>联系人：赵老师</li>
-          <li>电话：15696358098</li>
-          <li>邮箱：info@cq-sec-ai.cn</li>
-          <li>地址：重庆市万州区</li>
+          <li>邮箱：305012398@qq.com</li>
+          <li>地址：重庆市江北区科技金融中心2期</li>
         </ul>
       </div>
       <div class="col-md-4">
         <h6>快速导航</h6>
         <div class="d-flex flex-wrap gap-2">
           <a class="badge text-bg-light" href="{{ url_for('main.knowledge_list') }}">科普知识</a>
+          {% if nav_toggles.show_frontiers %}
           <a class="badge text-bg-light" href="{{ url_for('main.frontier_list') }}">科技前沿</a>
+          {% endif %}
+          {% if nav_toggles.show_practice %}
+          <a class="badge text-bg-light" href="{{ url_for('main.practice') }}">安全实践</a>
+          {% endif %}
+          {% if nav_toggles.show_ai_apps %}
           <a class="badge text-bg-light" href="{{ url_for('main.ai_apps') }}">AI 应用</a>
+          {% endif %}
+          {% if nav_toggles.show_videos %}
           <a class="badge text-bg-light" href="{{ url_for('main.videos') }}">视频中心</a>
-          <a class="badge text-bg-light" href="{{ url_for('main.community') }}">互动交流</a>
+          {% endif %}
         </div>
       </div>
     </div>

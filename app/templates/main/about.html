@@ -11,62 +11,49 @@
 <section class="py-5">
   <div class="container">
     <div class="row g-4">
-      <div class="col-lg-8">
-        <div class="card shadow-sm border-0 mb-4">
-          <div class="card-body">
-            <h3 class="fw-bold">中心简介</h3>
-            <p class="text-secondary">重安网络安全与人工智能科普平台立足成渝地区双城经济圈建设，聚焦网络安全协同防护与人工智能赋能产业应用，打造集科普宣传、人才培训、技术推广、成果转化于一体的综合服务平台。中心持续开展科普讲堂、体验实训、资源共建、应用示范等活动，为地方政府、行业企业、院校师生提供系统化支撑。</p>
-          </div>
-        </div>
-        <div class="card shadow-sm border-0 mb-4">
-          <div class="card-body">
-            <h3 class="fw-bold">组织架构</h3>
-            <ul class="text-secondary">
-              <li>主任负责制，主任办公室统筹日常管理。</li>
-              <li>主任：谭劲松；副主任：李明、王珊。</li>
-              <li>技术委员会主任：耿贵宁；委员：陈浩、赵蕾、周建。</li>
-              <li>设立科研推广组、教学支持组、产业服务组、公共事务组，协同推进重点任务。</li>
-            </ul>
-          </div>
-        </div>
-        <div class="card shadow-sm border-0 mb-4">
-          <div class="card-body">
-            <h3 class="fw-bold">共建单位</h3>
-            <ul class="text-secondary">
-              <li>重庆安全技术职业学院</li>
-              <li>三六零数字安全科技集团有限公司</li>
-              <li>重庆市万州区大数据应用发展管理局</li>
-              <li>联合多家高校与企业，探索区域协同创新机制。</li>
-            </ul>
-          </div>
-        </div>
-        <div class="card shadow-sm border-0">
-          <div class="card-body">
-            <h3 class="fw-bold">联系方式</h3>
-            <p class="text-secondary">联系人：赵老师<br>电话：15696358098<br>邮箱：contact@cq-sec-ai.cn<br>地址：重庆市万州区滨江路 68 号（示例）。</p>
+      <div class="col-lg-7">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body d-flex flex-column">
+            <h3 class="fw-bold mb-4">平台简介</h3>
+            <div class="text-secondary flex-grow-1" style="line-height: 1.8;">
+              <p class="mb-4">重安网络安全与人工智能科普平台面向成渝地区公众开放，聚焦网络安全防护与人工智能应用普及。平台通过科普讲堂、互动体验、线上学习、主题展览等形式，帮助社会各界了解网络安全风险、掌握实用防护技能，感受人工智能的创新应用。</p>
+              
+              <h4 class="fw-bold mt-4 mb-3">核心功能</h4>
+              <p class="mb-3"><strong>科普讲堂：</strong>定期举办专题讲座，普及网络安全与人工智能知识。</p>
+              <p class="mb-3"><strong>互动体验：</strong>设置实训场景和模拟环境，让公众"身临其境"体验安全攻防。</p>
+              <p class="mb-3"><strong>成果展示：</strong>集中展示前沿应用案例和研究成果，推动知识转化。</p>
+              <p class="mb-0"><strong>资源共享：</strong>为院校师生、企业员工提供学习资源与培训机会。</p>
+            </div>
           </div>
         </div>
       </div>
-      <div class="col-lg-4">
-        <div class="card shadow-sm border-0 mb-4">
-          <div class="card-body">
-            <h5 class="fw-bold">办公信息</h5>
-            <p class="text-secondary mb-1"><i class="bi bi-geo-alt"></i> 重庆市万州区滨江路 68 号</p>
-            <p class="text-secondary"><i class="bi bi-telephone"></i> 023-6789-1234</p>
-            <p class="small text-secondary">工作日 9:00-17:30 提供咨询服务。</p>
-          </div>
-        </div>
-        <div class="card shadow-sm border-0">
-          <div class="card-body">
-            <h5 class="fw-bold">合作伙伴</h5>
-            <ul class="list-unstyled mb-0">
-              {% for partner in partners %}
-              <li class="py-2 border-bottom">
-                <strong>{{ partner.name }}</strong><br>
-                <small class="text-secondary">{{ partner.contact }}</small>
-              </li>
-              {% endfor %}
-            </ul>
+      <div class="col-lg-5">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body d-flex flex-column">
+            <h3 class="fw-bold mb-4">联系与合作</h3>
+            <div class="text-secondary flex-grow-1">
+              <div class="mb-5">
+                <h5 class="fw-bold mb-3">联系方式</h5>
+                <p class="mb-3"><i class="bi bi-geo-alt me-2"></i> 重庆市江北区科技金融中心2期</p>
+                <p class="mb-0"><i class="bi bi-telephone me-2"></i> 305012398@qq.com</p>
+              </div>
+              
+              <div>
+                <h5 class="fw-bold mb-4">共建单位</h5>
+                <div class="d-flex align-items-center mb-4">
+                  <img src="{{ url_for('static', filename='img/xuexiaologo.png') }}" alt="重庆安全技术职业学院" class="me-3" style="max-height: 35px;" />
+                  <span>重庆安全技术职业学院</span>
+                </div>
+                <div class="d-flex align-items-center mb-4">
+                  <img src="{{ url_for('static', filename='img/360logo.png') }}" alt="三六零数字安全科技集团有限公司" class="me-3" style="max-height: 35px;" />
+                  <span>三六零数字安全科技集团有限公司</span>
+                </div>
+                <div class="d-flex align-items-center">
+                  <img src="{{ url_for('static', filename='img/dashujulogo.png') }}" alt="重庆市万州区大数据应用发展管理局" class="me-3" style="max-height: 35px;" />
+                  <span>重庆市万州区大数据应用发展管理局</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

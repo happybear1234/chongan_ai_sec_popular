@@ -28,9 +28,32 @@ main {
   min-height: 300px;
 }
 
+
 .article-body {
   line-height: 1.8;
   color: #333;
+}
+
+.article-body p {
+  text-indent: 2em;
+  margin-left: 0;
+}
+
+.article-body p.indent-first {
+  text-indent: 2em;
+}
+
+.article-body p.indent-reset {
+  text-indent: 0 !important;
+}
+
+.article-body p.lead {
+  font-size: 1.05rem;
+  color: #222;
+}
+
+.article-body li p {
+  text-indent: 0;
 }
 
 .article-body img,
@@ -41,6 +64,12 @@ main {
   box-shadow: 0 0.5rem 1rem -0.75rem rgba(15, 60, 180, 0.25);
   display: block;
   margin: 1.5rem auto;
+}
+
+.article-body figure.image {
+  text-align: center;
+  margin: 1.5rem auto;
+  max-width: 100%;
 }
 
 .article-body figure {
@@ -132,4 +161,8 @@ footer li {
     font-size: 1.25rem;
   }
 }
-\n.navbar-brand-logo {\n  height: 36px;\n  width: auto;\n}\n
+.navbar-brand-logo {
+  max-height: 40px;
+  width: auto;
+  object-fit: contain;
+}

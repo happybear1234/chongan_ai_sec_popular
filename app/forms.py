@@ -2,9 +2,31 @@
 import os
 from urllib.parse import urlparse
 
+import re
+
 from flask_wtf import FlaskForm
-from wtforms import BooleanField, DateField, IntegerField, PasswordField, StringField, TextAreaField
+from wtforms import BooleanField, DateField, IntegerField, PasswordField, StringField, TextAreaField, FileField
 from wtforms.validators import DataRequired, Optional, URL, ValidationError, Length, EqualTo
+
+
+def validate_rich_text(form, field):
+    content = (field.data or '').strip()
+    print('[validate_rich_text] incoming length:', len(content))
+    if not content:
+        raise ValidationError("正文不能为空")
+
+    text_only = re.sub(r'<style[\s\S]*?>[\s\S]*?<\/style>', '', content, flags=re.IGNORECASE)
+    text_only = re.sub(r'<script[\s\S]*?>[\s\S]*?<\/script>', '', text_only, flags=re.IGNORECASE)
+    text_only = re.sub(r'&nbsp;', ' ', text_only, flags=re.IGNORECASE)
+    text_only = re.sub(r'<[^>]+>', '', text_only)
+
+    if text_only.strip():
+        return
+
+    if re.search(r'<(img|video|iframe|table|figure|embed|object|svg)\b', content, flags=re.IGNORECASE):
+        return
+
+    raise ValidationError("正文不能为空")
 
 
 def validate_image_path(form, field):
@@ -68,7 +90,7 @@ class AdminLoginForm(FlaskForm):
 class ArticleForm(FlaskForm):
     title = StringField("标题", validators=[DataRequired()])
     summary = TextAreaField("摘要", validators=[DataRequired()])
-    body = TextAreaField("正文", validators=[DataRequired()])
+    body = TextAreaField("正文", validators=[validate_rich_text])
     category = StringField("分类", validators=[DataRequired()])
     tags = StringField("标签", description="多个标签使用逗号分隔")
     banner_image = StringField("封面图片", validators=[Optional(), validate_image_path], 
@@ -142,13 +164,14 @@ class PortalRegisterForm(FlaskForm):
 
 
 class LogoUploadForm(FlaskForm):
-    logo = StringField("Logo文件路径", validators=[DataRequired()])
+    logo_file = FileField("选择 Logo", validators=[DataRequired(message="请选择需要上传的文件")])
 
 
 class SiteToggleForm(FlaskForm):
     show_practice = BooleanField("显示实践板块")
     show_ai_apps = BooleanField("显示AI应用")
     show_videos = BooleanField("显示视频资源")
+    show_frontiers = BooleanField("显示科技前沿")
     show_community = BooleanField("显示社区问答")
     show_about = BooleanField("显示关于我们")
 

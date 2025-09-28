@@ -1,4 +1,4 @@
-﻿from flask import abort, flash, redirect, render_template, request, session, url_for
+from flask import abort, flash, redirect, render_template, request, session, url_for
 from sqlalchemy import func
 
 from ...extensions import db
@@ -8,7 +8,6 @@ from ...models import (
     AboutContent,
     Article,
     Comment,
-    CommunityQA,
     Frontier,
     Partner,
     PortalUser,
@@ -27,45 +26,18 @@ def _get_categories():
 
 def _get_hot_articles(limit=4):
     """获取热门推荐文章
-    优先级：
-    1. 标记为热门的文章 (is_hot=True)
-    2. 高浏览量的文章
-    3. 最近发布的文章
+    只显示标记为热门的文章 (is_hot=True)
     """
-    from datetime import datetime, timedelta
+    # 只获取标记为热门的文章，按浏览量和发布时间排序
+    hot_articles = (
+        Article.query
+        .filter(Article.is_hot == True)
+        .order_by(Article.views.desc(), Article.published_on.desc())
+        .limit(limit)
+        .all()
+    )
     
-    # 获取最近30天的文章
-    thirty_days_ago = datetime.utcnow() - timedelta(days=30)
-    recent_articles = Article.query.filter(Article.published_on >= thirty_days_ago)
-    
-    # 优先显示标记为热门的文章
-    hot_flagged = recent_articles.filter(Article.is_hot == True).limit(limit // 2).all()
-    
-    # 如果热门文章不够，补充高浏览量的文章
-    remaining = limit - len(hot_flagged)
-    if remaining > 0:
-        high_view_articles = (
-            recent_articles
-            .filter(Article.is_hot == False)
-            .order_by(Article.views.desc(), Article.published_on.desc())
-            .limit(remaining)
-            .all()
-        )
-        hot_flagged.extend(high_view_articles)
-    
-    # 如果还是不够，获取更早的文章
-    if len(hot_flagged) < limit:
-        remaining = limit - len(hot_flagged)
-        older_articles = (
-            Article.query
-            .filter(Article.published_on < thirty_days_ago)
-            .order_by(Article.is_hot.desc(), Article.views.desc())
-            .limit(remaining)
-            .all()
-        )
-        hot_flagged.extend(older_articles)
-    
-    return hot_flagged[:limit]
+    return hot_articles
 
 
 def _get_portal_user():
@@ -82,6 +54,17 @@ def _is_page_enabled(key: str, default: bool = True) -> bool:
     return setting.value == "1"
 
 
+def _get_nav_toggles():
+    """获取导航开关变量"""
+    return {
+        'show_practice': _is_page_enabled("show_practice", True),
+        'show_ai_apps': _is_page_enabled("show_ai_apps", True),
+        'show_videos': _is_page_enabled("show_videos", True),
+        'show_frontiers': _is_page_enabled("show_frontiers", True),
+        'show_about': _is_page_enabled("show_about", True),
+    }
+
+
 def _require_page(key: str, default: bool = True):
     if not _is_page_enabled(key, default):
         abort(404)
@@ -95,11 +78,26 @@ def index():
         .limit(3)
         .all()
     )
-    latest_articles = Article.query.order_by(Article.published_on.desc()).limit(6).all()
+    latest_articles = Article.query.order_by(Article.published_on.desc()).limit(3).all()
     hot_articles = _get_hot_articles(4)
-    frontiers = Frontier.query.order_by(Frontier.published_on.desc()).limit(4).all()
-    videos = Video.query.order_by(Video.published_on.desc()).limit(3).all()
-    stats = SiteStat.query.order_by(SiteStat.id).all()
+    # 根据设置决定是否获取科技前沿和视频资源
+    frontiers = []
+    if _is_page_enabled("show_frontiers", True):
+        frontiers = Frontier.query.order_by(Frontier.published_on.desc()).limit(4).all()
+    
+    videos = []
+    if _is_page_enabled("show_videos", True):
+        videos = Video.query.order_by(Video.published_on.desc()).limit(3).all()
+    from sqlalchemy import func
+    
+    # Calculate total view counts
+    total_views = db.session.query(func.sum(Article.views)).scalar() or 0
+    stats = [
+        {"metric": "知识文章", "value": Article.query.count()},
+        {"metric": "前沿动态", "value": Frontier.query.count()},
+        {"metric": "视频资源", "value": Video.query.count()},
+        {"metric": "总浏览次数", "value": total_views},
+    ]
 
     return render_template(
         "main/index.html",
@@ -111,6 +109,7 @@ def index():
         stats=stats,
         categories=_get_categories(),
         portal_user=_get_portal_user(),
+        nav_toggles=_get_nav_toggles(),
     )
 
 
@@ -130,6 +129,7 @@ def knowledge_list():
         pagination=pagination,
         category=category,
         categories=_get_categories(),
+        nav_toggles=_get_nav_toggles(),
     )
 
 
@@ -145,19 +145,14 @@ def knowledge_detail(article_id):
         .limit(3)
         .all()
     )
-    comments = (
-        Comment.query.filter_by(source_type="article", source_id=article.id)
-        .order_by(Comment.created_at.desc())
-        .all()
-    )
     hot_articles = _get_hot_articles(5)
 
     return render_template(
         "main/knowledge_detail.html",
         article=article,
         related=related,
-        comments=comments,
         hot_articles=hot_articles,
+        nav_toggles=_get_nav_toggles(),
     )
 
 
@@ -167,7 +162,7 @@ def frontier_list():
     pagination = Frontier.query.order_by(Frontier.published_on.desc()).paginate(
         page=page, per_page=8, error_out=False
     )
-    return render_template("main/frontier_list.html", pagination=pagination)
+    return render_template("main/frontier_list.html", pagination=pagination, nav_toggles=_get_nav_toggles())
 
 
 @bp.route("/frontier/<int:frontier_id>")
@@ -179,39 +174,32 @@ def frontier_detail(frontier_id):
         .limit(5)
         .all()
     )
-    return render_template("main/frontier_detail.html", frontier=frontier, related=related)
+    return render_template("main/frontier_detail.html", frontier=frontier, related=related, nav_toggles=_get_nav_toggles())
 
 
 @bp.route("/practice")
 def practice():
     _require_page("show_practice")
-    return render_template("main/practice.html")
+    return render_template("main/practice.html", nav_toggles=_get_nav_toggles())
 
 
 @bp.route("/ai-apps")
 def ai_apps():
     _require_page("show_ai_apps")
     apps = AIApplication.query.order_by(AIApplication.category, AIApplication.name).all()
-    return render_template("main/ai_apps.html", apps=apps)
+    return render_template("main/ai_apps.html", apps=apps, nav_toggles=_get_nav_toggles())
 
 
 @bp.route("/videos")
 def videos():
     _require_page("show_videos")
     video_list = Video.query.order_by(Video.published_on.desc()).all()
-    return render_template("main/videos.html", videos=video_list)
+    return render_template("main/videos.html", videos=video_list, nav_toggles=_get_nav_toggles())
 
 
 @bp.route("/community")
 def community():
-    _require_page("show_community")
-    comments = (
-        Comment.query.order_by(Comment.created_at.desc())
-        .limit(24)
-        .all()
-    )
-    qas = CommunityQA.query.order_by(CommunityQA.category).all()
-    return render_template("main/community.html", comments=comments, qas=qas)
+    abort(404)
 
 
 @bp.route("/about")
@@ -220,7 +208,7 @@ def about():
     about_content = AboutContent.query.first()
     partners = Partner.query.order_by(Partner.name).all()
     stats = SiteStat.query.order_by(SiteStat.id).all()
-    return render_template("main/about.html", about=about_content, partners=partners, stats=stats)
+    return render_template("main/about.html", about=about_content, partners=partners, stats=stats, nav_toggles=_get_nav_toggles())
 
 
 @bp.route("/login", methods=["GET", "POST"])
@@ -240,7 +228,7 @@ def login():
             next_url = request.args.get("next")
             return redirect(next_url or url_for("main.index"))
         flash("邮箱或密码不正确。", "danger")
-    return render_template("main/auth_login.html", form=form)
+    return render_template("main/auth_login.html", form=form, nav_toggles=_get_nav_toggles())
 
 
 @bp.route("/register", methods=["GET", "POST"])
@@ -268,7 +256,7 @@ def register():
             session.permanent = True
             flash("注册成功，已自动登录。", "success")
             return redirect(url_for("main.index"))
-    return render_template("main/auth_register.html", form=form)
+    return render_template("main/auth_register.html", form=form, nav_toggles=_get_nav_toggles())
 
 
 @bp.route("/logout")
@@ -276,3 +264,5 @@ def logout():
     session.pop("portal_user_id", None)
     flash("已退出登录。", "info")
     return redirect(url_for("main.index"))
+
+

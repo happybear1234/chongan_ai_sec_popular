@@ -39,3 +39,8 @@ flask run
 - 可在前台注册页面自行创建新账号。
 
 > 提示：后台文章/科技前沿编辑页已集成富文本编辑器，支持直接上传图片和排版。
+
+
+netstat -ano | findstr :5000
+
+for /f "tokens=5" %a in ('netstat -ano ^| findstr :5000') do taskkill /PID %a /F

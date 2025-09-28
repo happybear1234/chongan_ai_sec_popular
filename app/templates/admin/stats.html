@@ -63,7 +63,7 @@
               <td class="text-end">
                 <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.stat_form', stat_id=item.id) }}">编辑</a>
                 <form class="d-inline" method="post" action="{{ url_for('admin.stat_delete', stat_id=item.id) }}" onsubmit="return confirm('确认删除该指标吗？');">
-                  {{ csrf_token() }}
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                   <button class="btn btn-sm btn-outline-danger" type="submit">删除</button>
                 </form>
               </td>

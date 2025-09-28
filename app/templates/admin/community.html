@@ -27,7 +27,7 @@
                 <div>
                   <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.qa_form', qa_id=qa.id) }}">编辑</a>
                   <form class="d-inline" method="post" action="{{ url_for('admin.qa_delete', qa_id=qa.id) }}" onsubmit="return confirm('确认删除该问答吗？');">
-                    {{ csrf_token() }}
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button class="btn btn-sm btn-outline-danger" type="submit">删除</button>
                   </form>
                 </div>
@@ -51,7 +51,7 @@
                   <p class="mb-0 mt-1 text-secondary">{{ comment.body }}</p>
                 </div>
                 <form method="post" action="{{ url_for('admin.comment_delete', comment_id=comment.id) }}" onsubmit="return confirm('确认删除该评论吗？');">
-                  {{ csrf_token() }}
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                   <button class="btn btn-sm btn-outline-danger" type="submit">删除</button>
                 </form>
               </div>
