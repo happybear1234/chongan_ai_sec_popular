@@ -1,0 +1,85 @@
+﻿{% extends 'base.html' %}
+{% block title %}后台仪表盘 - 重安网络安全与人工智能科普平台{% endblock %}
+{% block content %}
+<section class="py-4 bg-light border-bottom">
+  <div class="container">
+    <h1 class="fw-bold mb-2">后台运营总览</h1>
+    <p class="text-secondary">方便检查时展示中心的内容建设、数据运营情况，全部为示例数据。</p>
+  </div>
+</section>
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4 mb-4">
+      {% for key, value in metrics.items() %}
+      <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body">
+            <div class="small text-secondary text-uppercase">{{ key }}</div>
+            <div class="display-6 fw-bold text-primary">{{ value }}</div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="card shadow-sm border-0">
+          <div class="card-header bg-white fw-bold">阅读量 Top5 文章</div>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+              <thead>
+                <tr>
+                  <th>标题</th>
+                  <th>分类</th>
+                  <th>浏览</th>
+                  <th>发布时间</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for article in top_articles %}
+                <tr>
+                  <td>{{ article.title }}</td>
+                  <td>{{ article.category }}</td>
+                  <td>{{ article.views }}</td>
+                  <td>{{ article.published_on.strftime('%Y-%m-%d') }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="card shadow-sm border-0 mb-4">
+          <div class="card-header bg-white fw-bold">最新评论</div>
+          <div class="list-group list-group-flush">
+            {% for comment in latest_comments %}
+            <div class="list-group-item">
+              <div class="d-flex justify-content-between">
+                <strong>{{ comment.author }}</strong>
+                <small class="text-secondary">{{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+              </div>
+              <div class="small text-secondary">{{ comment.body }}</div>
+              <div class="small text-muted">来源类型：{{ comment.source_type }}</div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="card shadow-sm border-0">
+          <div class="card-header bg-white fw-bold">总体指标</div>
+          <div class="card-body">
+            <ul class="list-unstyled mb-0">
+              {% for item in stats %}
+              <li class="d-flex justify-content-between border-bottom py-2">
+                <span>{{ item.metric }}</span>
+                <span class="fw-bold text-primary">{{ item.value }}{% if '访问人次' in item.metric %}+{% endif %}</span>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

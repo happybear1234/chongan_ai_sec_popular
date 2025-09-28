@@ -1,0 +1,78 @@
+﻿{% extends 'base.html' %}
+{% block title %}统计分析 - 重安网络安全与人工智能科普平台{% endblock %}
+{% block content %}
+<section class="py-4 bg-light border-bottom">
+  <div class="container d-flex justify-content-between align-items-center">
+    <div>
+      <h1 class="fw-bold mb-2">数据统计</h1>
+      <p class="text-secondary mb-0">展示文章浏览量、视频数量、AI 应用收录等关键指标。</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('admin.stat_form') }}"><i class="bi bi-plus-circle"></i> 新增指标</a>
+  </div>
+</section>
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4 mb-4">
+      <div class="col-md-4">
+        <div class="card shadow-sm border-0">
+          <div class="card-body">
+            <h6 class="text-secondary">文章总浏览量</h6>
+            <div class="display-6 fw-bold text-primary">{{ article_views }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card shadow-sm border-0">
+          <div class="card-body">
+            <h6 class="text-secondary">视频资源数量</h6>
+            <div class="display-6 fw-bold text-primary">{{ video_total }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card shadow-sm border-0">
+          <div class="card-body">
+            <h6 class="text-secondary">AI 应用收录</h6>
+            <div class="display-6 fw-bold text-primary">{{ app_total }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-bold">指标明细</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-striped align-middle mb-0">
+          <thead class="text-nowrap">
+            <tr>
+              <th>指标名称</th>
+              <th>数值</th>
+              <th>说明</th>
+              <th>更新时间</th>
+              <th class="text-end">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in stats %}
+            <tr>
+              <td>{{ item.metric }}</td>
+              <td>{{ item.value }}{% if '访问人次' in item.metric %}+{% endif %}</td>
+              <td>{{ item.description }}</td>
+              <td>{{ item.updated_at.strftime('%Y-%m-%d') }}</td>
+              <td class="text-end">
+                <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.stat_form', stat_id=item.id) }}">编辑</a>
+                <form class="d-inline" method="post" action="{{ url_for('admin.stat_delete', stat_id=item.id) }}" onsubmit="return confirm('确认删除该指标吗？');">
+                  {{ csrf_token() }}
+                  <button class="btn btn-sm btn-outline-danger" type="submit">删除</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

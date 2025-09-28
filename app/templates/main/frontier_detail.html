@@ -1,0 +1,55 @@
+﻿{% extends 'base.html' %}
+{% block title %}{{ frontier.title }} - 科技前沿{% endblock %}
+{% block content %}
+<section class="py-5 bg-light border-bottom">
+  <div class="container">
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('main.frontier_list') }}">科技前沿</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ frontier.title }}</li>
+      </ol>
+    </nav>
+    <h1 class="fw-bold mb-3">{{ frontier.title }}</h1>
+    <div class="text-secondary small mb-3">
+      <span class="me-3">发布日期：{{ frontier.published_on.strftime('%Y-%m-%d') }}</span>
+      <span class="me-3">来源：{{ frontier.source }}</span>
+      <a class="text-decoration-none" href="{{ frontier.reference_link or 'https://www.kepuchina.cn' }}" target="_blank" rel="noopener">参考链接</a>
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <img class="img-fluid rounded mb-4" src="{{ frontier.cover_image or 'https://picsum.photos/seed/frontierdetail' ~ frontier.id ~ '/960/420' }}" alt="{{ frontier.title }}">
+        <div class="article-body">
+          {{ frontier.content | safe }}
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card shadow-sm border-0 mb-4">
+          <div class="card-body">
+            <h5 class="fw-bold">延伸阅读</h5>
+            <ul class="list-unstyled mb-0">
+              {% for item in related %}
+              <li class="mb-3">
+                <a class="fw-semibold d-block" href="{{ url_for('main.frontier_detail', frontier_id=item.id) }}">{{ item.title }}</a>
+                <small class="text-secondary">{{ item.published_on.strftime('%Y-%m-%d') }} · {{ item.source }}</small>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+        <div class="card shadow-sm border-0">
+          <div class="card-body">
+            <h5 class="fw-bold">中心提示</h5>
+            <p class="text-secondary">建议各单位结合本地产业需求，持续跟进国家算力网络与通用人工智能应用场景建设，提前储备安全防护与人才培训方案。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,315 @@
+﻿{% extends 'base.html' %}
+{% block extra_head %}
+  {{ super() }}
+  <meta name="csrf-token" content="{{ csrf_token() if csrf_token() else '' }}">
+  <style>
+    .logo-preview {
+      max-width: 200px;
+      max-height: 200px;
+      border: 2px dashed #dee2e6;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #f8f9fa;
+      transition: all 0.3s ease;
+    }
+    .logo-preview:hover {
+      border-color: #0d6efd;
+      background-color: #e7f3ff;
+    }
+    .logo-preview img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .logo-preview .placeholder {
+      color: #6c757d;
+      text-align: center;
+      padding: 20px;
+    }
+    .upload-section {
+      position: relative;
+    }
+    .upload-hint {
+      font-size: 0.875rem;
+      color: #6c757d;
+      margin-top: 0.5rem;
+    }
+  </style>
+{% endblock %}
+{% block extra_js %}
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const logoInput = document.querySelector('#logo');
+      const logoPreview = document.querySelector('#logoPreview');
+      const logoFileInput = document.querySelector('#logoFileInput');
+      const uploadLogoBtn = document.querySelector('#uploadLogoBtn');
+      const clearLogoBtn = document.querySelector('#clearLogoBtn');
+      const uploadStatus = document.querySelector('#uploadStatus');
+      
+      // 获取CSRF令牌
+      function getCsrfToken() {
+        const token = document.querySelector('meta[name="csrf-token"]');
+        return token ? token.getAttribute('content') : '';
+      }
+      
+      // 显示上传状态
+      function showUploadStatus(message, type = 'info') {
+        uploadStatus.className = `alert alert-${type} mt-2`;
+        uploadStatus.innerHTML = message;
+        uploadStatus.classList.remove('d-none');
+      }
+      
+      // 隐藏上传状态
+      function hideUploadStatus() {
+        uploadStatus.classList.add('d-none');
+      }
+      
+      // 更新Logo预览
+      function updateLogoPreview(logoPath) {
+        if (logoPath) {
+          const existingImg = logoPreview.querySelector('#logoPreviewImg');
+          if (existingImg) {
+            existingImg.src = logoPath;
+            existingImg.style.display = 'block';
+          } else {
+            const newImg = document.createElement('img');
+            newImg.src = logoPath;
+            newImg.alt = 'Logo预览';
+            newImg.id = 'logoPreviewImg';
+            logoPreview.innerHTML = '';
+            logoPreview.appendChild(newImg);
+          }
+          
+          // 添加图片加载事件处理
+          const img = logoPreview.querySelector('#logoPreviewImg');
+          img.onload = function() {
+            console.log('Logo预览加载成功:', this.src);
+          };
+          img.onerror = function() {
+            console.warn('Logo预览加载失败:', this.src);
+            this.style.display = 'none';
+            // 显示占位符
+            if (!logoPreview.querySelector('.placeholder')) {
+              const placeholder = document.createElement('div');
+              placeholder.className = 'placeholder';
+              placeholder.innerHTML = `
+                <i class="bi bi-image" style="font-size: 3rem; color: #dee2e6;"></i>
+                <div class="mt-2">Logo加载失败</div>
+              `;
+              logoPreview.appendChild(placeholder);
+            }
+          };
+        } else {
+          logoPreview.innerHTML = `
+            <div class="placeholder">
+              <i class="bi bi-image" style="font-size: 3rem; color: #dee2e6;"></i>
+              <div class="mt-2">Logo预览</div>
+            </div>
+          `;
+        }
+      }
+      
+      // Logo文件上传处理
+      if (uploadLogoBtn && logoFileInput) {
+        uploadLogoBtn.addEventListener('click', function() {
+          logoFileInput.click();
+        });
+        
+        logoFileInput.addEventListener('change', function() {
+          const file = this.files[0];
+          if (!file) return;
+          
+          // 检查文件类型
+          if (!file.type.startsWith('image/')) {
+            showUploadStatus('请选择图片文件！', 'danger');
+            setTimeout(hideUploadStatus, 3000);
+            return;
+          }
+          
+          // 检查文件大小 (限制为5MB)
+          if (file.size > 5 * 1024 * 1024) {
+            showUploadStatus('文件大小不能超过5MB！', 'danger');
+            setTimeout(hideUploadStatus, 3000);
+            return;
+          }
+          
+          // 显示上传状态
+          showUploadStatus(`
+            <div class="d-flex align-items-center">
+              <div class="spinner-border spinner-border-sm me-2" role="status">
+                <span class="visually-hidden">Loading...</span>
+              </div>
+              <span>正在上传Logo...</span>
+            </div>
+          `, 'info');
+          
+          // 创建FormData并上传
+          const formData = new FormData();
+          formData.append('upload', file);
+          
+          fetch('/admin/uploads', {
+            method: 'POST',
+            body: formData,
+            headers: {
+              'X-CSRFToken': getCsrfToken()
+            }
+          })
+          .then(response => response.json())
+          .then(result => {
+            if (result.uploaded && result.url) {
+              // 上传成功，更新Logo输入框和预览
+              logoInput.value = result.url;
+              updateLogoPreview(result.url);
+              
+              showUploadStatus(`
+                <div class="d-flex align-items-center">
+                  <i class="bi bi-check-circle me-2 text-success"></i>
+                  <span>Logo上传成功！</span>
+                </div>
+              `, 'success');
+              
+              setTimeout(hideUploadStatus, 3000);
+            } else {
+              throw new Error(result.error?.message || '上传失败');
+            }
+          })
+          .catch(error => {
+            console.error('Logo上传失败:', error);
+            showUploadStatus(`
+              <div class="d-flex align-items-center">
+                <i class="bi bi-exclamation-triangle me-2 text-danger"></i>
+                <span>上传失败: ${error.message}</span>
+              </div>
+            `, 'danger');
+            
+            setTimeout(hideUploadStatus, 5000);
+          });
+        });
+      }
+      
+      // 清除Logo
+      if (clearLogoBtn) {
+        clearLogoBtn.addEventListener('click', function() {
+          logoInput.value = '';
+          updateLogoPreview('');
+          logoFileInput.value = '';
+        });
+      }
+      
+      // 监听Logo输入变化，实时预览
+      if (logoInput) {
+        // 初始化时检查是否有值
+        if (logoInput.value.trim()) {
+          updateLogoPreview(logoInput.value.trim());
+        }
+        
+        // 监听输入变化
+        logoInput.addEventListener('input', function() {
+          updateLogoPreview(this.value.trim());
+        });
+      }
+    });
+  </script>
+{% endblock %}
+{% block title %}{{ '编辑 AI 应用' if app_item else '新增 AI 应用' }} - 重安网络安全与人工智能科普平台{% endblock %}
+{% block content %}
+<section class="py-4 bg-light border-bottom">
+  <div class="container d-flex justify-content-between align-items-center">
+    <div>
+      <h1 class="fw-bold mb-2">{{ '编辑 AI 应用' if app_item else '新增 AI 应用' }}</h1>
+      <p class="text-secondary mb-0">填写应用名称、类别、简介与官网链接。</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="{{ url_for('admin.ai_apps') }}">返回列表</a>
+  </div>
+</section>
+<section class="py-5">
+  <div class="container">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <form method="post">
+          {{ form.hidden_tag() }}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">名称</label>
+              {{ form.name(class_='form-control') }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">类别</label>
+              {{ form.category(class_='form-control') }}
+            </div>
+            <div class="col-md-12">
+              <label class="form-label">简介</label>
+              {{ form.description(class_='form-control', rows='5') }}
+            </div>
+            <div class="col-md-12">
+              <label class="form-label">官网链接</label>
+              {{ form.website(class_='form-control') }}
+            </div>
+            <div class="col-md-12">
+              <label class="form-label">Logo</label>
+              <div class="upload-section">
+                <!-- Logo上传按钮 -->
+                <div class="d-flex gap-2 mb-2">
+                  <button type="button" class="btn btn-outline-primary" id="uploadLogoBtn">
+                    <i class="bi bi-upload"></i> 上传Logo
+                  </button>
+                  <input type="file" id="logoFileInput" accept="image/*" style="display: none;">
+                  <button type="button" class="btn btn-outline-secondary" id="clearLogoBtn">
+                    <i class="bi bi-trash"></i> 清除
+                  </button>
+                </div>
+                
+                <!-- Logo路径输入框 -->
+                {{ form.logo(class_='form-control mb-2', placeholder='输入Logo图片URL或本地路径', id='logo', value=form.logo.data or '') }}
+                
+                <!-- Logo预览区域 -->
+                <div class="logo-preview" id="logoPreview">
+                  {% if app_item and app_item.logo %}
+                    {# 处理不同类型的logo路径以正确预览 #}
+                    {% if app_item.logo.startswith('http') %}
+                      {# 外部URL #}
+                      <img src="{{ app_item.logo }}" alt="Logo预览" id="logoPreviewImg">
+                    {% elif app_item.logo.startswith('/static/') %}
+                      {# 静态文件路径 #}
+                      <img src="{{ app_item.logo }}" alt="Logo预览" id="logoPreviewImg">
+                    {% else %}
+                      {# 相对路径，使用url_for处理 #}
+                      <img src="{{ url_for('static', filename=app_item.logo) }}" alt="Logo预览" id="logoPreviewImg">
+                    {% endif %}
+                  {% else %}
+                    <div class="placeholder">
+                      <i class="bi bi-image" style="font-size: 3rem; color: #dee2e6;"></i>
+                      <div class="mt-2">Logo预览</div>
+                    </div>
+                  {% endif %}
+                </div>
+                <div class="upload-hint">
+                  <i class="bi bi-info-circle"></i> 
+                  建议使用上传功能：点击"上传Logo"按钮选择图片，系统会自动处理路径。<br>
+                  支持的格式：JPG、PNG、GIF、WebP、SVG、BMP，建议尺寸 200x200 像素
+                </div>
+                
+                <!-- 上传状态提示 -->
+                <div id="uploadStatus" class="alert alert-info d-none mt-2" role="alert">
+                  <div class="d-flex align-items-center">
+                    <div class="spinner-border spinner-border-sm me-2" role="status">
+                      <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <span>正在上传Logo...</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 d-flex justify-content-end gap-2">
+            <a class="btn btn-outline-secondary" href="{{ url_for('admin.ai_apps') }}">取消</a>
+            <button class="btn btn-primary" type="submit">保存</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

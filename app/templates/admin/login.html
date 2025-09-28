@@ -1,0 +1,44 @@
+﻿{% extends 'base.html' %}
+{% block title %}管理员登录 - 重安网络安全与人工智能科普平台{% endblock %}
+{% block content %}
+<section class="py-5 bg-light border-bottom">
+  <div class="container">
+    <h1 class="fw-bold mb-2">管理员登录</h1>
+    <p class="text-secondary mb-0">请输入管理员账号以访问后台管理功能。</p>
+  </div>
+</section>
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm border-0">
+          <div class="card-body">
+            <form method="post">
+              {{ form.hidden_tag() }}
+              <div class="mb-3">
+                {{ form.username.label(class_='form-label') }}
+                {{ form.username(class_='form-control', placeholder='admin') }}
+                {% if form.username.errors %}
+                  <div class="text-danger small">{{ form.username.errors[0] }}</div>
+                {% endif %}
+              </div>
+              <div class="mb-3">
+                {{ form.password.label(class_='form-label') }}
+                {{ form.password(class_='form-control', placeholder='请输入密码') }}
+                {% if form.password.errors %}
+                  <div class="text-danger small">{{ form.password.errors[0] }}</div>
+                {% endif %}
+              </div>
+              <div class="form-check mb-3">
+                {{ form.remember(class_='form-check-input') }}
+                {{ form.remember.label(class_='form-check-label') }}
+              </div>
+              <button class="btn btn-primary w-100" type="submit">立即登录</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

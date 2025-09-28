@@ -1,0 +1,42 @@
+﻿{% extends 'base.html' %}
+{% block title %}{{ '编辑合作伙伴' if partner else '新增合作伙伴' }} - 重安网络安全与人工智能科普平台{% endblock %}
+{% block content %}
+<section class="py-4 bg-light border-bottom">
+  <div class="container d-flex justify-content-between align-items-center">
+    <div>
+      <h1 class="fw-bold mb-2">{{ '编辑合作伙伴' if partner else '新增合作伙伴' }}</h1>
+      <p class="text-secondary mb-0">维护合作单位名称、联络方式与备注说明。</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="{{ url_for('admin.partners') }}">返回列表</a>
+  </div>
+</section>
+<section class="py-5">
+  <div class="container">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <form method="post">
+          {{ form.hidden_tag() }}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">单位名称</label>
+              {{ form.name(class_='form-control') }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">邮箱</label>
+              {{ form.email(class_='form-control') }}
+            </div>
+            <div class="col-md-12">
+              <label class="form-label">合作说明</label>
+              {{ form.contact(class_='form-control') }}
+            </div>
+          </div>
+          <div class="mt-4 d-flex justify-content-end gap-2">
+            <a class="btn btn-outline-secondary" href="{{ url_for('admin.partners') }}">取消</a>
+            <button class="btn btn-primary" type="submit">保存</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

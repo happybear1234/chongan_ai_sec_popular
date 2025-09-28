@@ -1,0 +1,80 @@
+﻿body {
+  font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  background-color: #f9fafb;
+}
+
+main {
+  min-height: 70vh;
+}
+
+.object-fit-cover {
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+}
+
+.carousel-caption {
+  background: rgba(0, 0, 0, 0.45);
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+}
+
+.carousel-caption h2,
+.carousel-caption p {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.placeholder-banner {
+  min-height: 300px;
+}
+
+.article-body {
+  line-height: 1.8;
+  color: #333;
+}
+
+.article-card,
+.video-card,
+.aiapp-card,
+.hot-article .card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.article-card:hover,
+.video-card:hover,
+.aiapp-card:hover,
+.hot-article:hover .card,
+.hot-article:hover {
+  transform: scale(1.01);
+  box-shadow: 0 1rem 2rem -1rem rgba(15, 60, 180, 0.3);
+}
+
+.stat-card {
+  background: rgba(13, 110, 253, 0.08);
+  border: 1px solid rgba(13, 110, 253, 0.12);
+}
+
+.app-logo {
+  width: 54px;
+  height: 54px;
+  border: 1px dashed rgba(13, 110, 253, 0.4);
+}
+
+.list-group-item-action:hover {
+  background-color: #eef5ff;
+}
+
+footer p,
+footer li {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+@media (max-width: 767.98px) {
+  .carousel-caption {
+    font-size: 0.9rem;
+  }
+  .carousel-caption h2 {
+    font-size: 1.25rem;
+  }
+}
+\n.navbar-brand-logo {\n  height: 36px;\n  width: auto;\n}\n

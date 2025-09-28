@@ -1,0 +1,52 @@
+﻿{% extends 'base.html' %}
+{% block extra_head %}
+  {{ super() }}
+  <script src="https://cdn.ckeditor.com/ckeditor5/41.0.0/classic/ckeditor.js"></script>
+{% endblock %}
+{% block scripts %}
+  {{ super() }}
+  <script src="{{ url_for('static', filename='js/editor.js') }}"></script>
+{% endblock %}
+{% block title %}关于中心编辑 - 重安网络安全与人工智能科普平台{% endblock %}
+{% block content %}
+<section class="py-4 bg-light border-bottom">
+  <div class="container d-flex justify-content-between align-items-center">
+    <div>
+      <h1 class="fw-bold mb-2">关于中心页面内容</h1>
+      <p class="text-secondary mb-0">使用富文本编辑器维护关于中心的简介、组织架构、共建单位与联系方式。</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="{{ url_for('main.about') }}" target="_blank" rel="noopener">预览页面</a>
+  </div>
+</section>
+<section class="py-5">
+  <div class="container">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <form method="post">
+          {{ form.hidden_tag() }}
+          <div class="mb-4">
+            {{ form.intro_html.label(class_='form-label fw-semibold') }}
+            {{ form.intro_html(class_='form-control js-rich-text', rows='6') }}
+          </div>
+          <div class="mb-4">
+            {{ form.structure_html.label(class_='form-label fw-semibold') }}
+            {{ form.structure_html(class_='form-control js-rich-text', rows='6') }}
+          </div>
+          <div class="mb-4">
+            {{ form.cooperation_html.label(class_='form-label fw-semibold') }}
+            {{ form.cooperation_html(class_='form-control js-rich-text', rows='6') }}
+          </div>
+          <div class="mb-4">
+            {{ form.contact_html.label(class_='form-label fw-semibold') }}
+            {{ form.contact_html(class_='form-control js-rich-text', rows='6') }}
+          </div>
+          <div class="d-flex justify-content-end gap-2">
+            <a class="btn btn-outline-secondary" href="{{ url_for('admin.dashboard') }}">取消</a>
+            <button class="btn btn-primary" type="submit">保存内容</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

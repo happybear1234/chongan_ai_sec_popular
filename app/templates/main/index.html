@@ -1,0 +1,180 @@
+﻿{% extends 'base.html' %}
+{% block title %}首页 - 重安网络安全与人工智能科普平台{% endblock %}
+{% block content %}
+<section class="py-4 bg-light border-bottom">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        {% if featured %}
+          {% set items = featured %}
+          {% include 'partials/_banner.html' %}
+        {% else %}
+          <div class="placeholder-banner rounded-4 p-5 bg-primary text-white">
+            <h2 class="fw-bold">聚焦成渝共建网络安全示范高地</h2>
+            <p class="lead">通过案例、视频、实训和互动，帮助地方产业和院校掌握人工智能赋能网络安全的新趋势。</p>
+            <a class="btn btn-light" href="{{ url_for('main.knowledge_list') }}">查看最新科普</a>
+          </div>
+        {% endif %}
+      </div>
+      <div class="col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body">
+            <h5 class="card-title">实时运营看板</h5>
+            <div class="row g-3">
+              {% for item in stats %}
+              <div class="col-6">
+                <div class="stat-card rounded-3 p-3 border bg-light-subtle">
+                  <div class="fw-bold fs-5 text-primary">{{ item.value }}{% if '访问人次' in item.metric %}+{% endif %}</div>
+                  <div class="small text-secondary">{{ item.metric }}</div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="fw-bold">最新文章</h3>
+      <a class="btn btn-outline-primary btn-sm" href="{{ url_for('main.knowledge_list') }}">浏览全部</a>
+    </div>
+    <div class="row g-4">
+      {% for article in latest_articles %}
+      <div class="col-md-6 col-xl-4">
+        {% include 'partials/_article_card.html' %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="py-5 bg-light">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3 class="fw-bold">热门推荐</h3>
+          <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('main.knowledge_list') }}">更多热点</a>
+        </div>
+        <div class="row g-3">
+          {% for article in hot_articles %}
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm hot-article">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center small text-secondary mb-2">
+                  <span><i class="bi bi-bookmark"></i> {{ article.category }}</span>
+                  <span><i class="bi bi-eye"></i> {{ article.views }} 次</span>
+                </div>
+                <h5 class="card-title">{{ article.title }}</h5>
+                <p class="card-text text-secondary">{{ article.summary }}</p>
+                <a class="fw-semibold" href="{{ url_for('main.knowledge_detail', article_id=article.id) }}">阅读更多</a>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card shadow-sm border-0 mb-4">
+          <div class="card-body">
+            <h5 class="fw-bold">常用入口</h5>
+            <p class="text-secondary small">精选专题、公开课和活动报名链接，方便师生快速查找。</p>
+            <div class="list-group list-group-flush">
+              <a class="list-group-item list-group-item-action" href="{{ url_for('main.practice') }}">
+                <i class="bi bi-shield-lock"></i> 网络安全实训场景
+              </a>
+              <a class="list-group-item list-group-item-action" href="{{ url_for('main.ai_apps') }}">
+                <i class="bi bi-robot"></i> 国内 AI 应用一览
+              </a>
+              <a class="list-group-item list-group-item-action" href="{{ url_for('main.videos') }}">
+                <i class="bi bi-youtube"></i> 视频研讨课堂
+              </a>
+              <a class="list-group-item list-group-item-action" href="{{ url_for('main.community') }}">
+                <i class="bi bi-people"></i> 互动交流社群
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="card shadow-sm border-0">
+          <div class="card-body">
+            <h5 class="fw-bold">分类快速查阅</h5>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+              {% for cat in categories %}
+              <a class="badge bg-primary-subtle text-primary" href="{{ url_for('main.knowledge_list', cat=cat) }}">{{ cat }}</a>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3 class="fw-bold">科技前沿</h3>
+          <a class="btn btn-outline-primary btn-sm" href="{{ url_for('main.frontier_list') }}">更多资讯</a>
+        </div>
+        <div class="list-group list-group-flush shadow-sm">
+          {% for item in frontiers %}
+          <a class="list-group-item list-group-item-action" href="{{ url_for('main.frontier_detail', frontier_id=item.id) }}">
+            <div class="d-flex w-100 justify-content-between">
+              <h5 class="mb-1">{{ item.title }}</h5>
+              <small class="text-secondary">{{ item.published_on.strftime('%Y-%m-%d') }}</small>
+            </div>
+            <small class="text-secondary">来源：{{ item.source }}</small>
+            <p class="mb-1 text-secondary">{{ item.summary }}</p>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3 class="fw-bold">精选视频</h3>
+          <a class="btn btn-outline-primary btn-sm" href="{{ url_for('main.videos') }}">全部视频</a>
+        </div>
+        <div class="row g-3">
+          {% for video in videos %}
+          <div class="col-md-6">
+            {% include 'partials/_video_card.html' %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5 bg-light">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <h3 class="fw-bold">加入重安科普联盟</h3>
+        <p class="text-secondary">欢迎区县教育系统、职业院校、行业企业、专业社团及媒体伙伴加入，共建网络安全与人工智能融合创新的本地案例库。</p>
+        <ul class="list-inline text-secondary">
+          <li class="list-inline-item me-3"><i class="bi bi-check-circle text-success"></i> 共享课程资源</li>
+          <li class="list-inline-item me-3"><i class="bi bi-check-circle text-success"></i> 联合组织活动</li>
+          <li class="list-inline-item"><i class="bi bi-check-circle text-success"></i> 提供技术支撑</li>
+        </ul>
+      </div>
+      <div class="col-lg-4">
+        <div class="card shadow-sm border-0">
+          <div class="card-body text-center">
+            <h5>快速联系</h5>
+            <p class="text-secondary small">发送合作需求至 <strong>cooperate@cq-sec-ai.cn</strong>，我们将在三个工作日内回复。</p>
+            <a class="btn btn-primary" href="mailto:cooperate@cq-sec-ai.cn">邮件咨询</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

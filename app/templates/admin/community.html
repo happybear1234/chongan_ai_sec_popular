@@ -1,0 +1,66 @@
+﻿{% extends 'base.html' %}
+{% block title %}互动内容管理 - 重安网络安全与人工智能科普平台{% endblock %}
+{% block content %}
+<section class="py-4 bg-light border-bottom">
+  <div class="container d-flex justify-content-between align-items-center">
+    <div>
+      <h1 class="fw-bold mb-2">互动内容管理</h1>
+      <p class="text-secondary mb-0">维护问答库并可删除不合适的评论。</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('admin.qa_form') }}"><i class="bi bi-plus-circle"></i> 新增问答</a>
+  </div>
+</section>
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-header bg-white fw-bold">问答库</div>
+          <div class="list-group list-group-flush">
+            {% for qa in qas %}
+            <div class="list-group-item">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <div class="fw-semibold">{{ qa.question }}</div>
+                  <div class="text-secondary small">分类：{{ qa.category }}</div>
+                </div>
+                <div>
+                  <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.qa_form', qa_id=qa.id) }}">编辑</a>
+                  <form class="d-inline" method="post" action="{{ url_for('admin.qa_delete', qa_id=qa.id) }}" onsubmit="return confirm('确认删除该问答吗？');">
+                    {{ csrf_token() }}
+                    <button class="btn btn-sm btn-outline-danger" type="submit">删除</button>
+                  </form>
+                </div>
+              </div>
+              <p class="mt-2 mb-0 text-secondary">{{ qa.answer }}</p>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-header bg-white fw-bold">评论列表</div>
+          <div class="list-group list-group-flush">
+            {% for comment in comments %}
+            <div class="list-group-item">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <div class="fw-semibold">{{ comment.author }} <span class="text-secondary small">{{ comment.city or '—' }} · {{ comment.occupation or '访客' }}</span></div>
+                  <div class="text-secondary small">{{ comment.created_at.strftime('%Y-%m-%d %H:%M') }} · 来源：{{ comment.source_type }}</div>
+                  <p class="mb-0 mt-1 text-secondary">{{ comment.body }}</p>
+                </div>
+                <form method="post" action="{{ url_for('admin.comment_delete', comment_id=comment.id) }}" onsubmit="return confirm('确认删除该评论吗？');">
+                  {{ csrf_token() }}
+                  <button class="btn btn-sm btn-outline-danger" type="submit">删除</button>
+                </form>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

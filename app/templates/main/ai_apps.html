@@ -1,0 +1,56 @@
+﻿{% extends 'base.html' %}
+{% block title %}AI 应用导航 - 重安网络安全与人工智能科普平台{% endblock %}
+{% block content %}
+<section class="py-5 bg-light border-bottom">
+  <div class="container">
+    <h1 class="fw-bold mb-2">国内 AI 应用矩阵</h1>
+    <p class="text-secondary">精选大模型、行业平台、开发工具与教育资源，全部位于国内可访问的官方网站。</p>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      {% for app in apps %}
+      <div class="col-md-6 col-xl-4">
+        {% include 'partials/_aiapp_card.html' %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<script>
+// 页面加载完成后检查所有AI应用logo
+document.addEventListener('DOMContentLoaded', function() {
+  console.log('AI应用前台页面加载完成');
+  
+  // 检查所有logo图片
+  const logoImages = document.querySelectorAll('.app-logo img');
+  console.log('找到', logoImages.length, '个logo图片');
+  
+  logoImages.forEach((img, index) => {
+    const appName = img.getAttribute('alt');
+    const originalSrc = img.getAttribute('src');
+    
+    console.log(`Logo ${index + 1} (${appName}):`);
+    console.log('  原始路径:', originalSrc);
+    console.log('  实际路径:', img.src);
+    
+    // 检查图片是否能够加载
+    img.addEventListener('load', function() {
+      console.log(`✅ Logo ${index + 1} (${appName}) 加载成功:`, this.src);
+    });
+    
+    img.addEventListener('error', function() {
+      console.warn(`❌ Logo ${index + 1} (${appName}) 加载失败:`, this.src);
+      console.log('   尝试的路径类型:', 
+        originalSrc.startsWith('http') ? '外部URL' :
+        originalSrc.startsWith('/static/') ? '静态文件路径' :
+        '相对路径'
+      );
+    });
+  });
+});
+</script>
+{% endblock %}

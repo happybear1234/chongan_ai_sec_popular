@@ -1,0 +1,270 @@
+﻿{% extends 'base.html' %}
+{% block extra_head %}
+  {{ super() }}
+  <meta name="csrf-token" content="{{ csrf_token() if csrf_token() else '' }}">
+  <script src="https://cdn.ckeditor.com/ckeditor5/39.0.1/classic/ckeditor.js"></script>
+  <script>
+    // 确保CKEditor 5的插件正确加载
+    document.addEventListener('DOMContentLoaded', function() {
+      // 为编辑器textarea添加特殊的处理
+      const textarea = document.querySelector('.js-rich-text');
+      if (textarea) {
+        // 确保textarea在编辑器初始化前隐藏
+        textarea.style.display = 'none';
+      }
+    });
+  </script>
+  <style>
+    .ck-editor__editable {
+      min-height: 400px;
+    }
+    .ck-content {
+      font-size: 16px;
+      line-height: 1.6;
+    }
+    .ck-content h1, .ck-content h2, .ck-content h3 {
+      margin-top: 1.5em;
+      margin-bottom: 0.8em;
+    }
+    .ck-content p {
+      margin-bottom: 1em;
+    }
+    .ck-content ul, .ck-content ol {
+      margin-bottom: 1em;
+      padding-left: 2em;
+    }
+    .ck-editor__editable_indented {
+      margin-left: 2em;
+    }
+    
+    /* 缩进样式增强 */
+    .ck-content .ck-indent {
+      margin-left: 2em !important;
+    }
+    .ck-content .ck-outdent {
+      margin-left: 0 !important;
+    }
+    
+    /* 列表缩进样式 */
+    .ck-content ul li,
+    .ck-content ol li {
+      margin-left: 1em;
+    }
+    .ck-content ul ul,
+    .ck-content ol ol,
+    .ck-content ul ol,
+    .ck-content ol ul {
+      margin-left: 1.5em;
+    }
+    
+    /* 优化图片样式 */
+    .ck-content figure.image {
+      margin: 1em auto;
+      display: block;
+      text-align: center;
+      clear: both;
+    }
+    .ck-content img {
+      max-width: 80%;
+      height: auto;
+      border: 1px solid #dee2e6;
+      border-radius: 4px;
+      padding: 4px;
+      background-color: #ffffff;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      /* 确保图片在编辑器中可见 */
+      min-width: 50px;
+      min-height: 50px;
+      /* 响应式图片 */
+      object-fit: contain;
+    }
+    .ck-content figure.image > figcaption {
+      text-align: center;
+      color: #6c757d;
+      font-size: 0.9em;
+      margin-top: 0.5em;
+      margin-bottom: 0.5em;
+    }
+    
+    /* 确保图片插件正确显示 */
+    .ck-content .image {
+      display: inline-block !important;
+      vertical-align: middle;
+    }
+    .ck-content .image img {
+      display: block !important;
+      margin: 0 auto;
+    }
+    
+    /* 图片块样式 */
+    .ck-content .image-inline {
+      display: inline-block !important;
+    }
+    .ck-content .image-block {
+      display: block !important;
+      text-align: center;
+      margin: 1em 0;
+    }
+    
+    /* 编辑器工具栏增强 */
+    .ck-toolbar {
+      border: 1px solid #dee2e6 !important;
+      border-radius: 4px 4px 0 0 !important;
+    }
+    .ck-editor__editable {
+      border: 1px solid #dee2e6 !important;
+      border-top: none !important;
+      border-radius: 0 0 4px 4px !important;
+    }
+    
+    /* 确保工具栏按钮状态正确 */
+    .ck-button {
+      transition: background-color 0.2s ease;
+    }
+    .ck-button:hover:not(.ck-disabled) {
+      background-color: #f8f9fa !important;
+    }
+    .ck-button.ck-on {
+      background-color: #e9ecef !important;
+    }
+    .editor-fallback {
+      display: none;
+    }
+  </style>
+{% endblock %}
+{% block scripts %}
+  {{ super() }}
+  <script src="{{ url_for('static', filename='js/editor.js') }}"></script>
+{% endblock %}
+{% block title %}{{ '编辑文章' if article else '新增文章' }} - 重安网络安全与人工智能科普平台{% endblock %}
+{% block content %}
+<section class="py-4 bg-light border-bottom">
+  <div class="container d-flex justify-content-between align-items-center">
+    <div>
+      <h1 class="fw-bold mb-2">{{ '编辑文章' if article else '新增文章' }}</h1>
+      <p class="text-secondary mb-0">完善文章标题、摘要、正文与标签等信息。</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="{{ url_for('admin.articles') }}">返回列表</a>
+  </div>
+</section>
+<section class="py-5">
+  <div class="container">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <form method="post">
+          {{ form.hidden_tag() }}
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label">标题</label>
+              {{ form.title(class_='form-control') }}
+              {% if form.title.errors %}
+                <div class="text-danger">
+                  {% for error in form.title.errors %}
+                    <small>{{ error }}</small>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">分类</label>
+              {{ form.category(class_='form-control') }}
+              {% if form.category.errors %}
+                <div class="text-danger">
+                  {% for error in form.category.errors %}
+                    <small>{{ error }}</small>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+            <div class="col-md-12">
+              <label class="form-label">摘要</label>
+              {{ form.summary(class_='form-control', rows='3') }}
+              {% if form.summary.errors %}
+                <div class="text-danger">
+                  {% for error in form.summary.errors %}
+                    <small>{{ error }}</small>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+            <div class="col-md-12">
+              <label class="form-label">正文内容</label>
+              {{ form.body(class_='form-control js-rich-text', rows='10') }}
+              {% if form.body.errors %}
+                <div class="text-danger">
+                  {% for error in form.body.errors %}
+                    <small>{{ error }}</small>
+                  {% endfor %}
+                </div>
+              {% endif %}
+              <div class="form-text">
+                <i class="bi bi-info-circle"></i> 
+                <strong>功能支持：</strong><br>
+                • 图片拖拽上传：直接拖拽图片文件到编辑器<br>
+                • 粘贴图片：复制图片后粘贴到编辑器<br>
+                • 工具栏上传：点击图片按钮选择文件<br>
+                <i class="bi bi-keyboard"></i> 
+                <strong>快捷键：</strong>Tab 缩进，Shift+Tab 取消缩进，Ctrl+B 粗体，Ctrl+I 斜体，Ctrl+U 下划线
+              </div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">作者</label>
+              {{ form.author(class_='form-control') }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">发布日期</label>
+              {{ form.published_on(class_='form-control', type='date') }}
+              {% if form.published_on.errors %}
+                <div class="text-danger">
+                  {% for error in form.published_on.errors %}
+                    <small>{{ error }}</small>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">浏览量</label>
+              {{ form.views(class_='form-control') }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">标签</label>
+              {{ form.tags(class_='form-control') }}
+              <div class="form-text">多个标签使用中文或英文逗号分隔。</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">封面图片地址</label>
+              {{ form.banner_image(class_='form-control', placeholder='https://example.com/image.jpg 或 /static/images/banner.jpg') }}
+              {% if form.banner_image.errors %}
+                <div class="text-danger">
+                  {% for error in form.banner_image.errors %}
+                    <small>{{ error }}</small>
+                  {% endfor %}
+                </div>
+              {% endif %}
+              <div class="form-text">支持URL链接或本地图片路径，如：/static/images/banner.jpg</div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-check mt-4">
+                {{ form.is_featured(class_='form-check-input') }}
+                {{ form.is_hot.label(class_='form-check-label') }}
+                <div class="form-text small">勾选后文章将在首页轮播图中显示</div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-check mt-4">
+                {{ form.is_hot(class_='form-check-input') }}
+                {{ form.is_hot.label(class_='form-check-label') }}
+                <div class="form-text small">勾选后文章将优先在"热门推荐"栏目显示</div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 d-flex justify-content-end gap-2">
+            <a class="btn btn-outline-secondary" href="{{ url_for('admin.articles') }}">取消</a>
+            <button class="btn btn-primary" type="submit">保存</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

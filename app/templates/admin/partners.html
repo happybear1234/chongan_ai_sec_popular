@@ -1,0 +1,49 @@
+﻿{% extends 'base.html' %}
+{% block title %}合作伙伴 - 重安网络安全与人工智能科普平台{% endblock %}
+{% block content %}
+<section class="py-4 bg-light border-bottom">
+  <div class="container d-flex justify-content-between align-items-center">
+    <div>
+      <h1 class="fw-bold mb-2">合作伙伴</h1>
+      <p class="text-secondary mb-0">维护合作单位及联系方式，便于定期更新。</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('admin.partner_form') }}"><i class="bi bi-plus-circle"></i> 新增伙伴</a>
+  </div>
+</section>
+<section class="py-5">
+  <div class="container">
+    <div class="table-responsive shadow-sm">
+      <table class="table table-striped align-middle mb-0">
+        <thead class="table-secondary text-nowrap">
+          <tr>
+            <th>#</th>
+            <th>单位名称</th>
+            <th>合作说明</th>
+            <th>邮箱</th>
+            <th>加入时间</th>
+            <th class="text-end">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for partner in partners %}
+          <tr>
+            <td>{{ partner.id }}</td>
+            <td>{{ partner.name }}</td>
+            <td>{{ partner.contact }}</td>
+            <td>{{ partner.email or '—' }}</td>
+            <td>{{ partner.created_at.strftime('%Y-%m-%d') }}</td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.partner_form', partner_id=partner.id) }}">编辑</a>
+              <form class="d-inline" method="post" action="{{ url_for('admin.partner_delete', partner_id=partner.id) }}" onsubmit="return confirm('确认删除该合作伙伴吗？');">
+                {{ csrf_token() }}
+                <button class="btn btn-sm btn-outline-danger" type="submit">删除</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

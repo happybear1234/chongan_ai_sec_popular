@@ -1,0 +1,58 @@
+﻿{% extends 'base.html' %}
+{% block title %}科普知识 - 重安网络安全与人工智能科普平台{% endblock %}
+{% block content %}
+<section class="py-5 bg-light border-bottom">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <h1 class="fw-bold mb-1">科普知识库</h1>
+        <p class="text-secondary mb-0">围绕网络安全、人工智能基础、产业应用与政策法规，提供最新科普文章与案例解读。</p>
+      </div>
+      <div>
+        <div class="btn-group" role="group" aria-label="分类筛选">
+          <a class="btn btn-outline-primary {% if not category %}active{% endif %}" href="{{ url_for('main.knowledge_list') }}">全部</a>
+          {% for cat in categories %}
+          <a class="btn btn-outline-primary {% if category == cat %}active{% endif %}" href="{{ url_for('main.knowledge_list', cat=cat) }}">{{ cat }}</a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      {% for article in pagination.items %}
+      <div class="col-md-6 col-xl-4">
+        {% include 'partials/_article_card.html' %}
+      </div>
+      {% endfor %}
+    </div>
+
+    <nav aria-label="分页" class="mt-5">
+      <ul class="pagination justify-content-center">
+        <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+          <a class="page-link" href="{% if pagination.has_prev %}{{ url_for('main.knowledge_list', page=pagination.prev_num, cat=category|default('', true)) }}{% else %}#{% endif %}" aria-label="上一页">
+            <span aria-hidden="true">&laquo;</span>
+          </a>
+        </li>
+        {% for page_num in pagination.iter_pages(left_edge=1, left_current=2, right_current=2, right_edge=1) %}
+          {% if page_num %}
+            <li class="page-item {% if pagination.page == page_num %}active{% endif %}">
+              <a class="page-link" href="{{ url_for('main.knowledge_list', page=page_num, cat=category|default('', true)) }}">{{ page_num }}</a>
+            </li>
+          {% else %}
+            <li class="page-item disabled"><span class="page-link">…</span></li>
+          {% endif %}
+        {% endfor %}
+        <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+          <a class="page-link" href="{% if pagination.has_next %}{{ url_for('main.knowledge_list', page=pagination.next_num, cat=category|default('', true)) }}{% else %}#{% endif %}" aria-label="下一页">
+            <span aria-hidden="true">&raquo;</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</section>
+{% endblock %}

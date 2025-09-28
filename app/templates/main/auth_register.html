@@ -1,0 +1,57 @@
+﻿{% extends 'base.html' %}
+{% block title %}用户注册 - 重安网络安全与人工智能科普平台{% endblock %}
+{% block content %}
+<section class="py-5 bg-light border-bottom">
+  <div class="container">
+    <h1 class="fw-bold mb-2">注册新账号</h1>
+    <p class="text-secondary mb-0">填写基本信息即可开通账号，方便后续参与课程分享与活动预约。</p>
+  </div>
+</section>
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-7">
+        <div class="card shadow-sm border-0">
+          <div class="card-body">
+            <form method="post">
+              {{ form.hidden_tag() }}
+              <div class="row g-3">
+                <div class="col-md-6">
+                  {{ form.name.label(class_='form-label') }}
+                  {{ form.name(class_='form-control', placeholder='请输入姓名') }}
+                  {% if form.name.errors %}
+                    <div class="text-danger small">{{ form.name.errors[0] }}</div>
+                  {% endif %}
+                </div>
+                <div class="col-md-6">
+                  {{ form.organization.label(class_='form-label') }}
+                  {{ form.organization(class_='form-control', placeholder='单位或学校') }}
+                  {% if form.organization.errors %}
+                    <div class="text-danger small">{{ form.organization.errors[0] }}</div>
+                  {% endif %}
+                </div>
+                <div class="col-md-6">
+                  {{ form.email.label(class_='form-label') }}
+                  {{ form.email(class_='form-control', placeholder='example@domain.com') }}
+                  {% if form.email.errors %}
+                    <div class="text-danger small">{{ form.email.errors[0] }}</div>
+                  {% endif %}
+                </div>
+                <div class="col-md-6">
+                  {{ form.password.label(class_='form-label') }}
+                  {{ form.password(class_='form-control', placeholder='至少 6 位密码') }}
+                  {% if form.password.errors %}
+                    <div class="text-danger small">{{ form.password.errors[0] }}</div>
+                  {% endif %}
+                </div>
+              </div>
+              <button class="btn btn-primary w-100 mt-4" type="submit">提交注册</button>
+            </form>
+          </div>
+        </div>
+        <p class="text-center mt-3 text-secondary">已有账号？<a href="{{ url_for('main.login') }}">直接登录</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

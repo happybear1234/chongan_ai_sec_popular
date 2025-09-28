@@ -1,0 +1,13 @@
+﻿<div class="card h-100 shadow-sm video-card position-relative">
+  <img src="{{ video.cover_image or 'https://picsum.photos/seed/video' ~ video.id ~ '/480/270' }}" class="card-img-top object-fit-cover" alt="{{ video.title }}">
+  <div class="card-body">
+    <span class="badge bg-primary-subtle text-primary border border-primary-subtle mb-2">{{ video.platform }}</span>
+    <h5 class="card-title">{{ video.title }}</h5>
+    <p class="card-text text-secondary">{{ video.description }}</p>
+    <div class="d-flex justify-content-between align-items-center text-muted small">
+      <span><i class="bi bi-calendar3"></i> {{ video.published_on.strftime('%Y-%m-%d') }}</span>
+      <span><i class="bi bi-play-btn"></i> {{ video.duration or '07:30' }}</span>
+    </div>
+    <a class="stretched-link" href="{{ video.url }}" target="_blank" rel="noopener">观看视频</a>
+  </div>
+</div>

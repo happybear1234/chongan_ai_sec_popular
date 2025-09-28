@@ -1,0 +1,61 @@
+﻿<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+  <div class="container">
+    <a class="navbar-brand fw-bold text-primary d-flex align-items-center gap-2" href="{{ url_for('main.index') }}">
+      {% if site_logo_url %}
+      <img src="{{ site_logo_url }}" alt="重安网络安全与人工智能科普平台 Logo" class="navbar-brand-logo">
+      {% endif %}
+      <span class="d-none d-md-inline">重安网络安全与人工智能科普平台</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="切换导航">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      {% set toggles = nav_toggles if nav_toggles is defined else {} %}
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}" href="{{ url_for('main.index') }}">首页</a></li>
+        <li class="nav-item"><a class="nav-link {% if 'knowledge' in (request.endpoint or '') %}active{% endif %}" href="{{ url_for('main.knowledge_list') }}">科普知识</a></li>
+        <li class="nav-item"><a class="nav-link {% if 'frontier' in (request.endpoint or '') %}active{% endif %}" href="{{ url_for('main.frontier_list') }}">科技前沿</a></li>
+        {% if toggles.get('show_practice', True) %}
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'main.practice' %}active{% endif %}" href="{{ url_for('main.practice') }}">安全实践</a></li>
+        {% endif %}
+        {% if toggles.get('show_ai_apps', True) %}
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'main.ai_apps' %}active{% endif %}" href="{{ url_for('main.ai_apps') }}">AI 应用</a></li>
+        {% endif %}
+        {% if toggles.get('show_videos', True) %}
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'main.videos' %}active{% endif %}" href="{{ url_for('main.videos') }}">视频中心</a></li>
+        {% endif %}
+        {% if toggles.get('show_community', True) %}
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'main.community' %}active{% endif %}" href="{{ url_for('main.community') }}">互动交流</a></li>
+        {% endif %}
+        {% if toggles.get('show_about', True) %}
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'main.about' %}active{% endif %}" href="{{ url_for('main.about') }}">关于中心</a></li>
+        {% endif %}
+      </ul>
+      <div class="d-flex align-items-center gap-2">
+        {% if portal_user %}
+        <span class="text-secondary small d-none d-lg-inline">您好，{{ portal_user.name }}</span>
+        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('main.logout') }}">退出</a>
+        {% else %}
+        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('main.login') }}">登录</a>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('main.register') }}">注册</a>
+        {% endif %}
+        <!-- 调试信息: -->
+    <div style="background: yellow; padding: 5px; margin: 5px; font-size: 12px;">
+      is_admin_authenticated: {{ is_admin_authenticated }}<br>
+      session keys: {{ debug_session|list }}<br>
+      current_year: {{ current_year }}
+    </div>
+    
+      {% if is_admin_authenticated %}
+        <a class="btn btn-warning btn-sm" href="{{ url_for('admin.dashboard') }}">后台管理</a>
+        <a class="btn btn-outline-info btn-sm" href="{{ url_for('admin.change_password') }}">修改密码</a>
+        <a class="btn btn-outline-danger btn-sm" href="{{ url_for('admin.logout') }}">退出</a>
+        <span class="badge bg-success">已登录</span>
+      {% else %}
+        <a class="btn btn-warning btn-sm" href="{{ url_for('admin.login') }}">管理员登录</a>
+        <span class="badge bg-danger">未登录</span>
+      {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>

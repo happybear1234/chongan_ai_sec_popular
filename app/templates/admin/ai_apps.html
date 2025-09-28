@@ -1,0 +1,120 @@
+﻿{% extends 'base.html' %}
+{% block title %}AI 应用管理 - 重安网络安全与人工智能科普平台{% endblock %}
+{% block content %}
+<section class="py-4 bg-light border-bottom">
+  <div class="container d-flex justify-content-between align-items-center">
+    <div>
+      <h1 class="fw-bold mb-2">AI 应用清单</h1>
+      <p class="text-secondary mb-0">维护国内可访问的 AI 应用介绍及外链。</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('admin.ai_app_form') }}"><i class="bi bi-plus-circle"></i> 新增应用</a>
+  </div>
+</section>
+<section class="py-5">
+  <div class="container">
+    <div class="table-responsive shadow-sm">
+      <table class="table table-striped align-middle mb-0">
+        <thead class="table-secondary text-nowrap">
+          <tr>
+            <th>#</th>
+            <th>Logo</th>
+            <th>名称</th>
+            <th>类别</th>
+            <th>简介</th>
+            <th>官网链接</th>
+            <th class="text-end">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for app in apps %}
+          <tr>
+            <td>{{ app.id }}</td>
+            <td>
+              {% if app.logo and app.logo.strip() %}
+                <div class="logo-container" style="position: relative;" title="Logo: {{ app.logo }}">
+                  <div class="logo-placeholder" style="width: 40px; height: 40px; background-color: #f8f9fa; border: 1px dashed #dee2e6; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
+                    <i class="bi bi-image" style="color: #dee2e6; font-size: 16px;"></i>
+                  </div>
+                  {# 处理不同类型的logo路径 #}
+                  {% if app.logo.startswith('http') %}
+                    {# 外部URL #}
+                    <img src="{{ app.logo }}" alt="{{ app.name }}" 
+                         style="max-width: 40px; max-height: 40px; object-fit: contain; border-radius: 4px; position: absolute; top: 0; left: 0; opacity: 0; transition: opacity 0.3s ease;" 
+                         onload="this.style.opacity='1'; this.previousElementSibling.style.display='none'; console.log('外部Logo加载成功:', this.src);"
+                         onerror="this.style.display='none'; this.previousElementSibling.style.display='flex'; console.warn('外部Logo加载失败:', this.src);">
+                  {% elif app.logo.startswith('/static/') %}
+                    {# 静态文件路径 #}
+                    <img src="{{ app.logo }}" alt="{{ app.name }}" 
+                         style="max-width: 40px; max-height: 40px; object-fit: contain; border-radius: 4px; position: absolute; top: 0; left: 0; opacity: 0; transition: opacity 0.3s ease;" 
+                         onload="this.style.opacity='1'; this.previousElementSibling.style.display='none'; console.log('静态Logo加载成功:', this.src);"
+                         onerror="this.style.display='none'; this.previousElementSibling.style.display='flex'; console.warn('静态Logo加载失败:', this.src);">
+                  {% else %}
+                    {# 相对路径，尝试作为静态文件处理 #}
+                    <img src="{{ url_for('static', filename=app.logo) }}" alt="{{ app.name }}" 
+                         style="max-width: 40px; max-height: 40px; object-fit: contain; border-radius: 4px; position: absolute; top: 0; left: 0; opacity: 0; transition: opacity 0.3s ease;" 
+                         onload="this.style.opacity='1'; this.previousElementSibling.style.display='none'; console.log('相对路径Logo加载成功:', this.src);"
+                         onerror="this.style.display='none'; this.previousElementSibling.style.display='flex'; console.warn('相对路径Logo加载失败:', this.src);">
+                  {% endif %}
+                </div>
+              {% else %}
+                <div style="width: 40px; height: 40px; background-color: #f8f9fa; border: 1px dashed #dee2e6; border-radius: 4px; display: flex; align-items: center; justify-content: center;" 
+                     title="无Logo">
+                  <i class="bi bi-image" style="color: #dee2e6; font-size: 16px;"></i>
+                </div>
+              {% endif %}
+            </td>
+            <td>{{ app.name }}</td>
+            <td>{{ app.category }}</td>
+            <td>{{ app.description[:50] }}{% if app.description|length > 50 %}...{% endif %}</td>
+            <td><a href="{{ app.website }}" target="_blank" rel="noopener">访问</a></td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.ai_app_form', app_id=app.id) }}">编辑</a>
+              <form class="d-inline" method="post" action="{{ url_for('admin.ai_app_delete', app_id=app.id) }}" onsubmit="return confirm('确认删除该应用吗？');">
+                {{ csrf_token() }}
+                <button class="btn btn-sm btn-outline-danger" type="submit">删除</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<script>
+// 页面加载完成后检查所有图片
+document.addEventListener('DOMContentLoaded', function() {
+  console.log('AI应用列表页面加载完成');
+  
+  // 检查所有logo容器
+  const logoContainers = document.querySelectorAll('.logo-container');
+  console.log('找到', logoContainers.length, '个logo容器');
+  
+  logoContainers.forEach((container, index) => {
+    const img = container.querySelector('img');
+    const placeholder = container.querySelector('.logo-placeholder');
+    
+    if (img) {
+      const originalSrc = img.getAttribute('src');
+      console.log(`Logo ${index + 1} 原始路径:`, originalSrc);
+      console.log(`Logo ${index + 1} 实际路径:`, img.src);
+      
+      // 检查图片是否能够加载
+      img.addEventListener('load', function() {
+        console.log(`✅ Logo ${index + 1} 加载成功:`, this.src);
+      });
+      
+      img.addEventListener('error', function() {
+        console.warn(`❌ Logo ${index + 1} 加载失败:`, this.src);
+        console.log('   尝试的路径类型:', 
+          originalSrc.startsWith('http') ? '外部URL' :
+          originalSrc.startsWith('/static/') ? '静态文件路径' :
+          '相对路径'
+        );
+      });
+    }
+  });
+});
+</script>
+{% endblock %}

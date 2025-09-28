@@ -1,0 +1,27 @@
+﻿<div id="mainCarousel" class="carousel slide mb-4" data-bs-ride="carousel">
+  <div class="carousel-indicators">
+    {% for item in items %}
+    <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="{{ loop.index0 }}" class="{% if loop.first %}active{% endif %}" aria-current="{{ 'true' if loop.first else 'false' }}" aria-label="幻灯片 {{ loop.index }}"></button>
+    {% endfor %}
+  </div>
+  <div class="carousel-inner rounded shadow-sm" style="height: 460px;">
+    {% for item in items %}
+    <div class="carousel-item {% if loop.first %}active{% endif %}" style="height: 460px;">
+      <img src="{{ item.banner_image or 'https://picsum.photos/seed/banner' ~ loop.index ~ '/1200/460' }}" class="d-block w-100 h-100 object-fit-cover" alt="{{ item.title }}">
+      <div class="carousel-caption text-start">
+        <h2 class="fw-bold">{{ item.title }}</h2>
+        <p class="d-none d-md-block">{{ item.summary }}</p>
+        <a class="btn btn-primary" href="{{ url_for('main.knowledge_detail', article_id=item.id) }}">查看详情</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <button class="carousel-control-prev" type="button" data-bs-target="#mainCarousel" data-bs-slide="prev">
+    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+    <span class="visually-hidden">上一张</span>
+  </button>
+  <button class="carousel-control-next" type="button" data-bs-target="#mainCarousel" data-bs-slide="next">
+    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+    <span class="visually-hidden">下一张</span>
+  </button>
+</div>

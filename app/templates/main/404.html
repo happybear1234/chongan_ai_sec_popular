@@ -1,0 +1,11 @@
+﻿{% extends 'base.html' %}
+{% block title %}页面未找到{% endblock %}
+{% block content %}
+<section class="py-5">
+  <div class="container text-center">
+    <h1 class="display-4 fw-bold text-primary">404</h1>
+    <p class="lead text-secondary">很抱歉，您访问的页面暂时不存在或已调整位置。</p>
+    <a class="btn btn-primary" href="{{ url_for('main.index') }}">返回首页</a>
+  </div>
+</section>
+{% endblock %}

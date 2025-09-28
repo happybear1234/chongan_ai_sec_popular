@@ -1,0 +1,11 @@
+﻿{% extends 'base.html' %}
+{% block title %}服务器错误{% endblock %}
+{% block content %}
+<section class="py-5">
+  <div class="container text-center">
+    <h1 class="display-4 fw-bold text-danger">500</h1>
+    <p class="lead text-secondary">系统开小差了，请稍后刷新或联系管理员。</p>
+    <a class="btn btn-primary" href="{{ url_for('main.index') }}">返回首页</a>
+  </div>
+</section>
+{% endblock %}

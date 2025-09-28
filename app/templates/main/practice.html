@@ -1,0 +1,49 @@
+﻿{% extends 'base.html' %}
+{% block title %}安全实践 - 重安网络安全与人工智能科普平台{% endblock %}
+{% block content %}
+<section class="py-5 bg-light border-bottom">
+  <div class="container">
+    <h1 class="fw-bold mb-3">网络安全实训与演练</h1>
+    <p class="text-secondary">中心联合院校与企业搭建多场景演练环境，涵盖工业互联网、政务云、教育专网等典型场景，提供攻防对抗、日志研判、AI 辅助排查等实训项目。</p>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="card shadow-sm border-0 mb-4">
+          <div class="card-body">
+            <h5 class="fw-bold">实训平台亮点</h5>
+            <ul class="text-secondary">
+              <li>融合 AI 辅助告警、态势可视化、自动化处置工具，模拟真实企业运维流程。</li>
+              <li>提供课件、操作指南、在线问答支撑，满足中职、高职、本科不同层级教学需要。</li>
+              <li>支持专家远程带教、技能竞赛、实训成效统计，便于学校开展课程改革。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card shadow-sm border-0">
+          <div class="card-body">
+            <h5 class="fw-bold">操作说明</h5>
+            <ol class="text-secondary">
+              <li>使用学校分配的账号登录平台，查看最新课程。</li>
+              <li>按照任务书完成实操，并提交过程记录。</li>
+              <li>参与线上答疑或双周沙龙交流经验。</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card shadow-sm border-0 position-sticky top-0">
+          <div class="card-body">
+            <h5 class="fw-bold">进入实训平台</h5>
+            <p class="text-secondary">如需开通体验账号，请先与中心联系。为确保资源安全，暂不开放匿名访问。</p>
+            <a id="practice-link" class="btn btn-primary w-100 mb-2" href="#" target="_blank" rel="noopener">进入实训平台</a>
+            <a class="btn btn-outline-secondary w-100" href="{{ url_for('main.index') }}">返回首页</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

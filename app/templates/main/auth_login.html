@@ -1,0 +1,45 @@
+﻿{% extends 'base.html' %}
+{% block title %}用户登录 - 重安网络安全与人工智能科普平台{% endblock %}
+{% block content %}
+<section class="py-5 bg-light border-bottom">
+  <div class="container">
+    <h1 class="fw-bold mb-2">用户登录</h1>
+    <p class="text-secondary mb-0">使用邮箱和密码登录平台，以便收藏内容、参与互动。</p>
+  </div>
+</section>
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm border-0">
+          <div class="card-body">
+            <form method="post">
+              {{ form.hidden_tag() }}
+              <div class="mb-3">
+                {{ form.email.label(class_='form-label') }}
+                {{ form.email(class_='form-control', placeholder='example@domain.com') }}
+                {% if form.email.errors %}
+                  <div class="text-danger small">{{ form.email.errors[0] }}</div>
+                {% endif %}
+              </div>
+              <div class="mb-3">
+                {{ form.password.label(class_='form-label') }}
+                {{ form.password(class_='form-control', placeholder='请输入密码') }}
+                {% if form.password.errors %}
+                  <div class="text-danger small">{{ form.password.errors[0] }}</div>
+                {% endif %}
+              </div>
+              <div class="form-check mb-3">
+                {{ form.remember(class_='form-check-input', id='rememberLogin') }}
+                {{ form.remember.label(class_='form-check-label', for='rememberLogin') }}
+              </div>
+              <button class="btn btn-primary w-100" type="submit">立即登录</button>
+            </form>
+          </div>
+        </div>
+        <p class="text-center mt-3 text-secondary">还没有账号？<a href="{{ url_for('main.register') }}">前往注册</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

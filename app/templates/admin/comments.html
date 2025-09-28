@@ -1,0 +1,42 @@
+﻿{% extends 'base.html' %}
+{% block title %}评论管理 - 重安网络安全与人工智能科普平台{% endblock %}
+{% block content %}
+<section class="py-4 bg-light border-bottom">
+  <div class="container">
+    <h1 class="fw-bold mb-2">评论列表</h1>
+    <p class="text-secondary">该列表展示演示数据，帮助检查互动栏目内容数量与来源类型。</p>
+  </div>
+</section>
+<section class="py-5">
+  <div class="container">
+    <div class="table-responsive shadow-sm">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-secondary">
+          <tr>
+            <th>#</th>
+            <th>作者</th>
+            <th>城市</th>
+            <th>身份</th>
+            <th>内容摘要</th>
+            <th>来源类型</th>
+            <th>时间</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for comment in comments %}
+          <tr>
+            <td>{{ comment.id }}</td>
+            <td>{{ comment.author }}</td>
+            <td>{{ comment.city }}</td>
+            <td>{{ comment.occupation }}</td>
+            <td>{{ comment.body[:30] }}...</td>
+            <td>{{ comment.source_type }}</td>
+            <td>{{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,60 @@
+﻿{% extends 'base.html' %}
+{% block title %}科技前沿 - 重安网络安全与人工智能科普平台{% endblock %}
+{% block content %}
+<section class="py-5 bg-light border-bottom">
+  <div class="container">
+    <h1 class="fw-bold mb-2">科技前沿追踪</h1>
+    <p class="text-secondary">聚焦人工智能、网络安全、算力基础设施和产业政策，梳理国内外最新进展与示范实践。</p>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      {% for item in pagination.items %}
+      <div class="col-md-6">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="row g-0 h-100">
+            <div class="col-md-5">
+              <img src="{{ item.cover_image or 'https://picsum.photos/seed/frontier' ~ item.id ~ '/480/320' }}" class="img-fluid rounded-start h-100 object-fit-cover" alt="{{ item.title }}">
+            </div>
+            <div class="col-md-7">
+              <div class="card-body d-flex flex-column">
+                <div class="small text-secondary mb-2">发布：{{ item.published_on.strftime('%Y-%m-%d') }} | 来源：{{ item.source }}</div>
+                <h5 class="card-title">{{ item.title }}</h5>
+                <p class="card-text text-secondary">{{ item.summary }}</p>
+                <a class="stretched-link mt-auto" href="{{ url_for('main.frontier_detail', frontier_id=item.id) }}">深入了解</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <nav aria-label="分页" class="mt-5">
+      <ul class="pagination justify-content-center">
+        <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+          <a class="page-link" href="{% if pagination.has_prev %}{{ url_for('main.frontier_list', page=pagination.prev_num) }}{% else %}#{% endif %}" aria-label="上一页">
+            <span aria-hidden="true">&laquo;</span>
+          </a>
+        </li>
+        {% for page_num in pagination.iter_pages(left_edge=1, left_current=2, right_current=2, right_edge=1) %}
+          {% if page_num %}
+            <li class="page-item {% if pagination.page == page_num %}active{% endif %}">
+              <a class="page-link" href="{{ url_for('main.frontier_list', page=page_num) }}">{{ page_num }}</a>
+            </li>
+          {% else %}
+            <li class="page-item disabled"><span class="page-link">…</span></li>
+          {% endif %}
+        {% endfor %}
+        <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+          <a class="page-link" href="{% if pagination.has_next %}{{ url_for('main.frontier_list', page=pagination.next_num) }}{% else %}#{% endif %}" aria-label="下一页">
+            <span aria-hidden="true">&raquo;</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</section>
+{% endblock %}

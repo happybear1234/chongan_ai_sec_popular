@@ -1,0 +1,22 @@
+﻿{% extends 'base.html' %}
+{% block title %}视频中心 - 重安网络安全与人工智能科普平台{% endblock %}
+{% block content %}
+<section class="py-5 bg-light border-bottom">
+  <div class="container">
+    <h1 class="fw-bold mb-2">视频研讨课堂</h1>
+    <p class="text-secondary">精选来自哔哩哔哩、科普中国、人民网科普等平台的优质课程与活动回放，便于师生自学与二次授课。</p>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      {% for video in videos %}
+      <div class="col-md-6 col-xl-4">
+        {% include 'partials/_video_card.html' %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

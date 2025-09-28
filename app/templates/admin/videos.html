@@ -1,0 +1,51 @@
+﻿{% extends 'base.html' %}
+{% block title %}视频管理 - 重安网络安全与人工智能科普平台{% endblock %}
+{% block content %}
+<section class="py-4 bg-light border-bottom">
+  <div class="container d-flex justify-content-between align-items-center">
+    <div>
+      <h1 class="fw-bold mb-2">视频资源</h1>
+      <p class="text-secondary mb-0">核查视频来源、发布时间与外链情况，并可随时调整。</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('admin.video_form') }}"><i class="bi bi-plus-circle"></i> 新增视频</a>
+  </div>
+</section>
+<section class="py-5">
+  <div class="container">
+    <div class="table-responsive shadow-sm">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-secondary text-nowrap">
+          <tr>
+            <th>#</th>
+            <th>标题</th>
+            <th>平台</th>
+            <th>链接</th>
+            <th>时长</th>
+            <th>发布日期</th>
+            <th class="text-end">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for video in videos %}
+          <tr>
+            <td>{{ video.id }}</td>
+            <td>{{ video.title }}</td>
+            <td>{{ video.platform }}</td>
+            <td><a href="{{ video.url }}" target="_blank" rel="noopener">查看</a></td>
+            <td>{{ video.duration or '—' }}</td>
+            <td>{{ video.published_on.strftime('%Y-%m-%d') }}</td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.video_form', video_id=video.id) }}">编辑</a>
+              <form class="d-inline" method="post" action="{{ url_for('admin.video_delete', video_id=video.id) }}" onsubmit="return confirm('确认删除该视频吗？');">
+                {{ csrf_token() }}
+                <button class="btn btn-sm btn-outline-danger" type="submit">删除</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

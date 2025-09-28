@@ -1,0 +1,65 @@
+﻿{% extends 'base.html' %}
+{% block title %}互动交流 - 重安网络安全与人工智能科普平台{% endblock %}
+{% block content %}
+<section class="py-5 bg-light border-bottom">
+  <div class="container">
+    <h1 class="fw-bold mb-2">互动社区</h1>
+    <p class="text-secondary">展示中心成员的讨论与经验分享，欢迎通过邮件或活动报名参加线下交流。</p>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <h3 class="fw-bold mb-3">精选评论</h3>
+        <div class="list-group shadow-sm">
+          {% for comment in comments %}
+          <div class="list-group-item list-group-item-action">
+            <div class="d-flex justify-content-between">
+              <div>
+                <strong>{{ comment.author }}</strong>
+                <span class="text-secondary small">来自 {{ comment.city or '重庆' }} · {{ comment.occupation or '行业伙伴' }}</span>
+                <span class="badge bg-secondary-subtle text-secondary border ms-2">{{ comment.source_type | upper }}</span>
+              </div>
+              <small class="text-secondary">{{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+            </div>
+            <p class="mb-0 mt-2 text-secondary">{{ comment.body }}</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card shadow-sm border-0 mb-4">
+          <div class="card-body">
+            <h5 class="fw-bold">常见提问</h5>
+            <div class="accordion" id="qaAccordion">
+              {% for qa in qas %}
+              <div class="accordion-item">
+                <h2 class="accordion-header" id="heading{{ loop.index }}">
+                  <button class="accordion-button {% if not loop.first %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ loop.index }}" aria-expanded="{{ 'true' if loop.first else 'false' }}" aria-controls="collapse{{ loop.index }}">
+                    {{ qa.question }}
+                  </button>
+                </h2>
+                <div id="collapse{{ loop.index }}" class="accordion-collapse collapse {% if loop.first %}show{% endif %}" aria-labelledby="heading{{ loop.index }}" data-bs-parent="#qaAccordion">
+                  <div class="accordion-body text-secondary">
+                    {{ qa.answer }}
+                  </div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+        <div class="card shadow-sm border-0">
+          <div class="card-body">
+            <h5 class="fw-bold">加入活动</h5>
+            <p class="text-secondary">中心每月举办网络安全讲堂、AI 实训体验营、企业专场座谈等活动，欢迎提前预约。</p>
+            <a class="btn btn-primary btn-sm" href="mailto:event@cq-sec-ai.cn">发送报名意向</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
