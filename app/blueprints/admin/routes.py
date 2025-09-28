@@ -10,6 +10,7 @@ from ...extensions import csrf, db
 from ...forms import (
     AIApplicationForm,
     AdminLoginForm,
+    AdminPasswordChangeForm,
     ArticleForm,
     CommunityQAForm,
     FrontierForm,
@@ -67,6 +68,43 @@ def _allowed_file(filename: str) -> bool:
     """检查文件是否为允许的图片格式"""
     allowed = {"png", "jpg", "jpeg", "gif", "webp", "svg", "bmp"}
     return "." in filename and filename.rsplit(".", 1)[1].lower() in allowed
+
+
+def _normalize_media_path(value: str | None) -> str:
+    if not value:
+        return ""
+
+    cleaned = value.strip().replace("\\", "/")
+    if not cleaned:
+        return ""
+
+    if cleaned.startswith(("http://", "https://")):
+        return cleaned
+
+    if "static/uploads/" in cleaned:
+        cleaned = cleaned.split("static/uploads/", 1)[1]
+        return f"uploads/{cleaned.lstrip('/')}"
+
+    if cleaned.startswith("/uploads/"):
+        return f"uploads/{cleaned.split('/uploads/', 1)[1]}"
+
+    if cleaned.startswith("uploads/"):
+        return f"uploads/{cleaned.split('uploads/', 1)[1]}"
+
+    if cleaned.startswith("/static/"):
+        return cleaned
+
+    if cleaned.startswith("static/"):
+        return f"/{cleaned}"
+
+    if cleaned.startswith("./"):
+        cleaned = cleaned.lstrip("./")
+        if cleaned.startswith("static/"):
+            return f"/{cleaned}"
+        if cleaned.startswith("uploads/"):
+            return f"uploads/{cleaned.split('uploads/', 1)[1]}"
+
+    return cleaned
 
 
 @bp.before_request
@@ -247,50 +285,22 @@ def ai_app_form(app_id=None):
     if form.validate_on_submit():
         target = app_item or AIApplication()
         form.populate_obj(target)
-        
-        # 确保logo字段被正确设置
-        if form.logo.data:
-            target.logo = form.logo.data.strip()
-        else:
-            target.logo = ""
-        
-        # 调试信息：表单提交的数据
-        print(f"表单数据:")
-        print(f"  name: {form.name.data}")
-        print(f"  category: {form.category.data}")
-        print(f"  description: {form.description.data}")
-        print(f"  website: {form.website.data}")
-        print(f"  logo: {form.logo.data}")
-        
+
+        target.logo = _normalize_media_path(form.logo.data)
+
         if not app_item:
             db.session.add(target)
-        
+
         try:
             db.session.commit()
-            print(f"数据库保存成功")
-            print(f"保存AI应用: {target.name}, Logo: {target.logo}")
-            
             flash("AI 应用信息已保存。", "success")
             return redirect(url_for("admin.ai_apps"))
-        except Exception as e:
+        except Exception:
             db.session.rollback()
-            print(f"数据库保存失败: {str(e)}")
             flash("数据库保存失败，请重试。", "danger")
-    else:
-        # 调试信息：显示验证错误
-        print(f"表单验证失败:")
-        for field_name, errors in form.errors.items():
-            print(f"  {field_name}: {errors}")
-        print(f"表单数据 (验证失败时):")
-        print(f"  name: {request.form.get('name', 'N/A')}")
-        print(f"  category: {request.form.get('category', 'N/A')}")
-        print(f"  description: {request.form.get('description', 'N/A')}")
-        print(f"  website: {request.form.get('website', 'N/A')}")
-        print(f"  logo: {request.form.get('logo', 'N/A')}")
-        
-        if request.method == "POST":
-            flash("表单验证失败，请检查输入内容。", "danger")
-    
+    elif request.method == "POST":
+        flash("表单验证失败，请检查输入内容。", "danger")
+
     return render_template("admin/ai_app_form.html", form=form, app_item=app_item)
 
 
@@ -552,32 +562,21 @@ def users():
 
 @bp.route("/change-password", methods=["GET", "POST"])
 def change_password():
-    if request.method == "POST":
-        current_password = request.form.get("current_password")
-        new_password = request.form.get("new_password")
-        confirm_password = request.form.get("confirm_password")
-        
-        if not current_password or not new_password or not confirm_password:
-            flash("请填写所有密码字段。", "danger")
-            return render_template("admin/change_password.html")
-        
-        if new_password != confirm_password:
-            flash("新密码与确认密码不匹配。", "danger")
-            return render_template("admin/change_password.html")
-        
-        if len(new_password) < 6:
-            flash("新密码长度不能少于6位。", "danger")
-            return render_template("admin/change_password.html")
-        
+    form = AdminPasswordChangeForm()
+
+    if form.validate_on_submit():
         admin = AdminUser.query.get(session.get("admin_user_id"))
-        if admin and admin.check_password(current_password):
-            admin.set_password(new_password)
+
+        if not admin or not admin.check_password(form.current_password.data):
+            form.current_password.errors.append("当前密码不正确。")
+        else:
+            admin.set_password(form.new_password.data)
             db.session.commit()
             flash("密码修改成功！", "success")
             return redirect(url_for("admin.dashboard"))
-        else:
-            flash("当前密码不正确。", "danger")
-    
-    return render_template("admin/change_password.html")
+    elif request.method == "POST":
+        flash("表单验证失败，请检查输入内容。", "danger")
+
+    return render_template("admin/change_password.html", form=form)
 
 
