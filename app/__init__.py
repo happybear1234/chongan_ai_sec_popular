@@ -1,7 +1,8 @@
-﻿import os
+import os
 from datetime import datetime
 
 from flask import Flask, render_template, session, url_for
+from flask_wtf.csrf import generate_csrf
 
 from .config import DevConfig, ProdConfig
 from .extensions import csrf, db, migrate
@@ -92,19 +93,16 @@ def _register_context_processors(app: Flask) -> None:
         logo_path = get_setting("site_logo", "")
         logo_url = url_for("static", filename=logo_path) if logo_path else None
 
-        # 调试信息
-        admin_user_id = session.get("admin_user_id")
-        print(f"DEBUG: admin_user_id in session = {admin_user_id}")
-        print(f"DEBUG: session keys = {list(session.keys())}")
-        
+        def csrf_token() -> str:
+            return generate_csrf()
+
         return {
             "current_year": datetime.utcnow().year,
-            "is_admin_authenticated": bool(admin_user_id),
+            "is_admin_authenticated": bool(session.get("admin_user_id")),
             "portal_user": portal_user,
             "nav_toggles": nav_toggles,
             "site_logo_url": logo_url,
-            "csrf_token": csrf.generate_csrf,
-            "debug_session": session.keys(),
+            "csrf_token": csrf_token,
         }
 
 

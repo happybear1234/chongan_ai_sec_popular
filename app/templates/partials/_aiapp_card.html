@@ -2,36 +2,32 @@
   <div class="card-body d-flex flex-column">
     <div class="d-flex align-items-center gap-3 mb-3">
       <div class="app-logo rounded-circle bg-light d-flex align-items-center justify-content-center overflow-hidden" style="width: 60px; height: 60px; flex-shrink: 0;">
-        {% if app.logo and app.logo.strip() %}
-          {# 处理不同类型的logo路径 #}
-          {% if app.logo.startswith('http') %}
-            {# 外部URL #}
-            <img src="{{ app.logo }}" alt="{{ app.name }}" 
-                 style="width: 100%; height: 100%; object-fit: contain; padding: 8px;"
-                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-                 onload="this.style.opacity='1';">
-            <div class="fallback-logo d-none" style="width: 100%; height: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center;">
-              <i class="bi bi-cpu fs-4 text-white"></i>
-            </div>
-          {% elif app.logo.startswith('/static/') %}
-            {# 静态文件路径 #}
-            <img src="{{ app.logo }}" alt="{{ app.name }}" 
-                 style="width: 100%; height: 100%; object-fit: contain; padding: 8px;"
-                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-                 onload="this.style.opacity='1';">
-            <div class="fallback-logo d-none" style="width: 100%; height: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center;">
-              <i class="bi bi-cpu fs-4 text-white"></i>
-            </div>
+        {% set raw_logo = (app.logo or '').strip() %}
+        {% if raw_logo %}
+          {% set cleaned_logo = raw_logo.replace('\\', '/') %}
+          {% if cleaned_logo.startswith('http') %}
+            {% set logo_src = cleaned_logo %}
+          {% elif cleaned_logo.startswith('/static/') %}
+            {% set logo_src = cleaned_logo %}
+          {% elif cleaned_logo.startswith('static/') %}
+            {% set logo_src = '/' ~ cleaned_logo %}
+          {% elif cleaned_logo.startswith('/uploads/') %}
+            {% set logo_src = '/static' ~ cleaned_logo %}
+          {% elif cleaned_logo.startswith('uploads/') %}
+            {% set logo_src = url_for('static', filename=cleaned_logo) %}
+          {% elif cleaned_logo.startswith('/') %}
+            {% set logo_src = cleaned_logo %}
           {% else %}
-            {# 相对路径，使用url_for处理 #}
-            <img src="{{ url_for('static', filename=app.logo) }}" alt="{{ app.name }}" 
-                 style="width: 100%; height: 100%; object-fit: contain; padding: 8px;"
-                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-                 onload="this.style.opacity='1';">
-            <div class="fallback-logo d-none" style="width: 100%; height: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center;">
-              <i class="bi bi-cpu fs-4 text-white"></i>
-            </div>
+            {% set logo_src = url_for('static', filename=cleaned_logo.lstrip('./')) %}
           {% endif %}
+
+          <img src="{{ logo_src }}" alt="{{ app.name }}"
+               style="width: 100%; height: 100%; object-fit: contain; padding: 8px;"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+               onload="this.style.opacity='1';">
+          <div class="fallback-logo d-none" style="width: 100%; height: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center;">
+            <i class="bi bi-cpu fs-4 text-white"></i>
+          </div>
         {% else %}
           {# 默认logo #}
           <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center;">

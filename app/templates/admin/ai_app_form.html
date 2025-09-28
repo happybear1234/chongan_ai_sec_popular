@@ -1,7 +1,8 @@
-﻿{% extends 'base.html' %}
+{% extends 'base.html' %}
 {% block extra_head %}
   {{ super() }}
-  <meta name="csrf-token" content="{{ csrf_token() if csrf_token() else '' }}">
+{% set page_csrf_token = csrf_token() %}
+  <meta name="csrf-token" content="{{ page_csrf_token }}">
   <style>
     .logo-preview {
       max-width: 200px;
@@ -67,15 +68,52 @@
       }
       
       // 更新Logo预览
+      function resolveLogoPath(rawPath) {
+        if (!rawPath) {
+          return '';
+        }
+        const trimmed = rawPath.trim();
+        if (!trimmed) {
+          return '';
+        }
+
+        const normalized = trimmed.replace(/\\/g, '/');
+        if (/^https?:\/\//i.test(normalized)) {
+          return normalized;
+        }
+        if (normalized.startsWith('/static/')) {
+          return normalized;
+        }
+        if (normalized.startsWith('static/')) {
+          return `/${normalized}`;
+        }
+        if (normalized.startsWith('/uploads/')) {
+          return `/static${normalized}`;
+        }
+        if (normalized.startsWith('uploads/')) {
+          return `/static/${normalized}`;
+        }
+        if (normalized.startsWith('/')) {
+          return normalized;
+        }
+        const withoutDots = normalized.replace(/^\.\//, '');
+        if (withoutDots.startsWith('static/')) {
+          return `/${withoutDots}`;
+        }
+        return `/static/${withoutDots}`;
+      }
+
       function updateLogoPreview(logoPath) {
-        if (logoPath) {
+        const previewPath = resolveLogoPath(logoPath);
+
+        if (previewPath) {
           const existingImg = logoPreview.querySelector('#logoPreviewImg');
           if (existingImg) {
-            existingImg.src = logoPath;
+            existingImg.src = previewPath;
             existingImg.style.display = 'block';
           } else {
             const newImg = document.createElement('img');
-            newImg.src = logoPath;
+            newImg.src = previewPath;
             newImg.alt = 'Logo预览';
             newImg.id = 'logoPreviewImg';
             logoPreview.innerHTML = '';
@@ -266,18 +304,26 @@
                 
                 <!-- Logo预览区域 -->
                 <div class="logo-preview" id="logoPreview">
-                  {% if app_item and app_item.logo %}
-                    {# 处理不同类型的logo路径以正确预览 #}
-                    {% if app_item.logo.startswith('http') %}
-                      {# 外部URL #}
-                      <img src="{{ app_item.logo }}" alt="Logo预览" id="logoPreviewImg">
-                    {% elif app_item.logo.startswith('/static/') %}
-                      {# 静态文件路径 #}
-                      <img src="{{ app_item.logo }}" alt="Logo预览" id="logoPreviewImg">
+                  {% set raw_logo = (app_item.logo if app_item else '') or '' %}
+                  {% set trimmed_logo = raw_logo.strip() %}
+                  {% if trimmed_logo %}
+                    {% set normalized_logo = trimmed_logo.replace('\\', '/') %}
+                    {% if normalized_logo.startswith('http') %}
+                      {% set preview_src = normalized_logo %}
+                    {% elif normalized_logo.startswith('/static/') %}
+                      {% set preview_src = normalized_logo %}
+                    {% elif normalized_logo.startswith('static/') %}
+                      {% set preview_src = '/' ~ normalized_logo %}
+                    {% elif normalized_logo.startswith('/uploads/') %}
+                      {% set preview_src = '/static' ~ normalized_logo %}
+                    {% elif normalized_logo.startswith('uploads/') %}
+                      {% set preview_src = url_for('static', filename=normalized_logo) %}
+                    {% elif normalized_logo.startswith('/') %}
+                      {% set preview_src = normalized_logo %}
                     {% else %}
-                      {# 相对路径，使用url_for处理 #}
-                      <img src="{{ url_for('static', filename=app_item.logo) }}" alt="Logo预览" id="logoPreviewImg">
+                      {% set preview_src = url_for('static', filename=normalized_logo.lstrip('./')) %}
                     {% endif %}
+                    <img src="{{ preview_src }}" alt="Logo预览" id="logoPreviewImg">
                   {% else %}
                     <div class="placeholder">
                       <i class="bi bi-image" style="font-size: 3rem; color: #dee2e6;"></i>
